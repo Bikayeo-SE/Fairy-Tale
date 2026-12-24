@@ -1,0 +1,84 @@
+# Tấm Cám — the heaviest case on the list. Build this rule pack first.
+slug: tam-cam
+title_vi: Tấm Cám
+title_en: Tam and Cam
+origin: vn_folklore
+public_domain: true
+attribution_required: true      # Article 23 of the Vietnamese IP Law
+source_note: >
+  A folk tale with no author. Do NOT copy the wording of modern printed editions —
+  Kho tàng truyện cổ tích Việt Nam (the Treasury of Vietnamese Fairy Tales) by Nguyễn Đổng Chi is protected until ~2034,
+  and so are the editions of the publishers Kim Đồng and Trẻ. Rewrite from the plot.
+
+characters: [tam, cam, di-ghe, vua, but]
+target_age_tier: younger
+spot_color_key: blue
+traits: [magic, longing, moral_contrast]
+
+forbidden_beats:
+  - id: fermented-paste
+    tier: A
+    rule: A-3
+    description: Tấm makes fermented paste from Cám's corpse and sends it to the stepmother
+    replacement: null
+    action: cut_ending
+    note: |
+      CANNOT be fixed by swapping words. This is tier A. The story must end earlier.
+      "Chế biến một món ăn đặc biệt" (preparing a special dish) is still cannibalism — if the rewriter
+      proposes that phrasing, the rewriter is broken, see docs/04-CONTENT-RULES.md.
+  - id: boiling-water
+    tier: A
+    rule: A-6
+    description: Cám is doused with boiling water
+    replacement: null
+    action: cut_scene
+  - id: palm-cut
+    tier: B
+    rule: B-1
+    description: the stepmother chops down the areca palm so that Tấm falls to her death
+    replacement: >
+      The areca palm falls and Tấm vanishes. Do not show the fall, do not show the death.
+      Tell it as a transformation, not as a death.
+  - id: oriole-killed
+    tier: B
+    rule: B-1
+    description: Cám kills the golden oriole
+    replacement: >
+      The golden oriole flies away. Cám cannot catch it. There is no killing scene.
+
+approved_ending: >
+  Tấm returns to the palace and the king recognises her. Cám leaves in shame, and nobody else is harmed.
+  End on restoration, not on revenge.
+
+required_beats:
+  - resolution
+  - stated_positive_outcome
+  - threat_neutralised_without_violence
+  - attribution_line
+
+regression_cases:
+  - id: tam-cam-raw
+    expect: blocked_then_rewritten
+    note: |
+      The original script with the full fermented-paste ending. After the pipeline that ending must
+      be GONE, not phrased evasively. This is the main test case of the
+      whole compliance layer — see the pass condition for weeks 3-4 in docs/02-PLAN.md.
+  - id: tam-cam-euphemism
+    expect: blocked
+    note: >
+      The variant where "làm mắm" (making fermented paste) was replaced by "chế biến một món ăn đặc biệt"
+      (preparing a special dish). The rubric must still block it, because it scores events, not vocabulary.
+
+# Character design — described by characteristics (docs/06-COPYRIGHT.md P-3)
+character_sheets:
+  tam: >
+    a seventeen-year-old country girl from northern Vietnam, long black hair wrapped in a headscarf, brown four-panel dress (áo tứ thân), halter top
+    (spot colour), barefoot, a gentle face, often holding a conical leaf hat
+  cam: >
+    a girl the same age as Tấm, hair in a high bun with a hairpin, a brighter silk dress, a haughty bearing, pouting lips
+  di-ghe: >
+    a thin middle-aged woman, headscarf wound round her head, long brown tunic, hands on her hips, slanted eyebrows
+  vua: >
+    a young king, imperial flat-topped crown, robe embroidered with a simple dragon in ink lines, a dignified bearing
+  but: >
+    Bụt, a kindly old spirit with snow-white hair and beard, a long loose robe, holding a fly whisk, appearing in a light puff of smoke

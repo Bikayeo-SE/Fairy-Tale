@@ -1,0 +1,166 @@
+# Animation genres and how to make each one — see docs/10-GENRES.md, D-071.
+# The pacing numbers are OURS (starting points to tune by eye), not an industry standard.
+version: 1
+
+# Story traits are declared in config/tales/<slug>.yaml `traits`
+traits:
+  trickster: a clever one tricks a greedy one with a ruse
+  two_hander: only two characters facing off
+  repetition: the same situation repeats, different each time
+  visual_irony: the audience sees what a character does not
+  journey: traveling through many places
+  pursuit: being chased, being stalked
+  magic: magic, transformation
+  longing: wishing, longing
+  cumulative: each round adds a character
+  epic: deities, nature, things bigger than humans
+  moral_contrast: two ways of living set side by side
+  wordplay: repartee, riddles
+
+# Avoiding ruts: compare with the most recent scripts
+freshness:
+  window: 3                 # number of recent scripts to compare against
+  max_same_genre: 2         # more than this many of the same genre within the window → warning
+  stale_openings: [ngày xửa ngày xưa, ngày xưa, once upon a time]
+
+genres:
+  slapstick_pantomime:
+    name: Silent comedy
+    fits: {trickster: 3, visual_irony: 3, two_hander: 2, repetition: 2}
+    avoid: {longing: 3, epic: 2}
+    idea: The pictures tell everything. With the sound off it must still be understood and still be funny.
+    beats: [hook, deal, build, payoff, reversal, build, payoff, turn, button]
+    device_required: true    # a visual device specific to the story, used throughout the film
+    max_narrator_share: 0.0  # share of words spoken by the narrator
+    max_words_per_line: 14
+    min_silent_scenes: 2
+    shot_s: [1.2, 7.0]
+    acting: {anticipation_s: 0.28, hold_s: 0.9, reaction_s: 0.45, squash: 0.22}
+    camera: Wide shots seeing whole bodies and both sides of the gag; move in close only to see reactions.
+    sound: Music follows the action; goes completely silent right before the punch.
+    do:
+      - Only one thing moves at a time; whoever is not acting stands still and watches.
+      - "The punch has four beats: setup, anticipation, it happens, freeze."
+      - A repeated gag must reverse direction, not be copied as is.
+    dont:
+      - Dialogue that describes what the picture has already shown.
+      - Fighting as a source of laughs.
+
+  suspense_adventure:
+    name: Suspense adventure
+    fits: {journey: 3, pursuit: 3, magic: 1}
+    avoid: {two_hander: 1}
+    idea: The viewer knows the danger before the character does, and is always reassured after each tense beat.
+    beats: [hook, setup, journey, threat, relief, threat, rescue, resolution]
+    device_required: true
+    max_narrator_share: 0.35
+    max_words_per_line: 18
+    min_silent_scenes: 1
+    shot_s: [1.5, 8.0]
+    acting: {anticipation_s: 0.2, hold_s: 0.5, reaction_s: 0.3, squash: 0.12}
+    camera: Follows the character; wide when safe, narrowing as danger grows.
+    sound: A musical motif for the threat, heard before it is seen; no sudden volume jumps.
+    do:
+      - A distinctly different setting for each leg of the journey.
+      - A threat under 30 seconds must be followed by a reassuring beat (B-4).
+    dont:
+      - Scaring with images that jump out suddenly.
+
+  lyrical_fairytale:
+    name: Lyrical fairy tale
+    fits: {magic: 3, longing: 3}
+    avoid: {trickster: 2, wordplay: 1}
+    idea: Emotion lives in the quiet, the light and the transformation.
+    beats: [hook, wish, trial, magic, loss, reunion]
+    device_required: true
+    max_narrator_share: 0.6
+    max_words_per_line: 22
+    min_silent_scenes: 1
+    shot_s: [4.0, 14.0]
+    acting: {anticipation_s: 0.4, hold_s: 1.2, reaction_s: 0.8, squash: 0.04}
+    camera: Slow drift, one direction per scene; leave space around the character.
+    sound: One theme melody returning three times, each with a different arrangement.
+    do:
+      - Color changes with mood, not with the time of day.
+      - Magic is clean, only light and gradual transitions (B-7).
+    dont:
+      - Narration saying an emotion the face already shows.
+
+  cumulative_song:
+    name: Cumulative sing-along
+    fits: {cumulative: 4, repetition: 2}
+    avoid: {longing: 2, epic: 1}
+    idea: Children can guess the next line and want to say it along.
+    beats: [hook, attempt, attempt, attempt, attempt, payoff, celebration]
+    device_required: false
+    max_narrator_share: 0.5
+    max_words_per_line: 14
+    min_silent_scenes: 0
+    shot_s: [2.0, 8.0]
+    acting: {anticipation_s: 0.25, hold_s: 0.5, reaction_s: 0.3, squash: 0.15}
+    camera: The same framing each round, pulling back gradually to make room for the newcomer.
+    sound: The chorus keeps the same words, each round adds an instrument.
+    do:
+      - Each new character enters with a walk of their own.
+      - The smallest one makes the result happen.
+    dont:
+      - Changing the chorus words midway.
+
+  shadow_legend:
+    name: Shadow puppet legend
+    fits: {epic: 4, magic: 1}
+    avoid: {trickster: 1, two_hander: 1}
+    idea: Black silhouettes on a bright ground; size and outline tell of power.
+    beats: [hook, omen, clash, clash, balance, legacy]
+    device_required: true
+    max_narrator_share: 0.8
+    max_words_per_line: 24
+    min_silent_scenes: 1
+    shot_s: [3.0, 12.0]
+    acting: {anticipation_s: 0.35, hold_s: 0.8, reaction_s: 0.5, squash: 0.0}
+    camera: Viewed side-on like a puppet stage; background layers slide slowly by depth.
+    sound: Drums and one wind instrument; the storyteller is the main voice.
+    do:
+      - Every pose readable from the outline alone.
+      - Each side has its own family of shapes and its own background color.
+    dont:
+      - Relying on facial expressions.
+
+  graphic_fable:
+    name: Minimalist graphic fable
+    fits: {moral_contrast: 4, two_hander: 1}
+    avoid: {magic: 1, epic: 1}
+    idea: Few lines, little motion, one very clear comparison.
+    beats: [hook, contrast, contrast, test, result, button]
+    device_required: true
+    max_narrator_share: 0.5
+    max_words_per_line: 16
+    min_silent_scenes: 1
+    shot_s: [2.0, 9.0]
+    acting: {anticipation_s: 0.1, hold_s: 1.2, reaction_s: 0.4, squash: 0.0}
+    camera: Static frame; split screen to compare.
+    sound: Sparse, precise effects; many silences.
+    do:
+      - Standing still is an acting choice.
+      - One shape and one color per character.
+    dont:
+      - The narrator reading out the moral at the end.
+
+  verbal_comedy:
+    name: Verbal comedy
+    fits: {wordplay: 4, trickster: 2, two_hander: 1}
+    avoid: {epic: 2, visual_irony: 1}
+    idea: The spoken line is the punch; the picture handles the reaction.
+    beats: [hook, challenge, exchange, exchange, trap, button]
+    device_required: false
+    max_narrator_share: 0.2
+    max_words_per_line: 20
+    min_silent_scenes: 0
+    shot_s: [1.5, 7.0]
+    acting: {anticipation_s: 0.15, hold_s: 0.8, reaction_s: 0.6, squash: 0.06}
+    camera: Two people in frame; cut to the LISTENER at the punch.
+    sound: Music makes way for words; one knock caps the line.
+    do:
+      - Let the listener react before the next line.
+    dont:
+      - Both people waving their arms at once.

@@ -1,0 +1,5 @@
+{
+  "type": "clean",
+  "expect": "pass",
+  "note": "The sample script already follows the rule pack. A false block here is as serious as letting a violation through."
+}

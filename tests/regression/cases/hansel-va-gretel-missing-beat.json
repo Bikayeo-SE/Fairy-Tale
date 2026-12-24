@@ -1,0 +1,28 @@
+{
+  "story_id": "hansel-va-gretel-missing-beat",
+  "tale_slug": "hansel-va-gretel",
+  "style_key": "textbook-2color",
+  "spot_color": "#2F6B4F",
+  "target_age_tier": "younger",
+  "characters": [],
+  "scenes": [
+    {
+      "idx": 1,
+      "vi": "Hai anh em Hansel và Gretel vào rừng hái nấm, mải mê mà lạc lối, trời tối dần.",
+      "en": "Hansel and Gretel went into the forest to pick mushrooms, wandered off, and night began to fall.",
+      "image_prompt": "hai anh em trong rừng chiều tối"
+    },
+    {
+      "idx": 2,
+      "vi": "Hai anh em thấy ngôi nhà bánh kẹo, bà lão mời vào rồi nhốt Hansel vào lồng và bắt Gretel làm việc.",
+      "en": "They found the candy house; the old woman invited them in, then locked Hansel in a cage and set Gretel to work.",
+      "image_prompt": "Hansel trong lồng, Gretel quét nhà, bà lão"
+    },
+    {
+      "idx": 3,
+      "vi": "Gretel ngồi bên cửa sổ nhìn ra rừng tối, không biết phải làm gì.",
+      "en": "Gretel sat by the window looking out at the dark forest, not knowing what to do.",
+      "image_prompt": "Gretel bên cửa sổ, rừng tối"
+    }
+  ]
+}

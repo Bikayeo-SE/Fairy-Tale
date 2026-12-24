@@ -1,0 +1,272 @@
+{
+  "story_id": "con-quy-va-bac-nong-dan-clean",
+  "tale_slug": "con-quy-va-bac-nong-dan",
+  "style_key": "toon-cutaway",
+  "spot_color": "#B8862B",
+  "target_age_tier": "younger",
+  "characters": {
+    "quy": {
+      "name_vi": "Con quỷ",
+      "name_en": "The little devil",
+      "gender": "male",
+      "age": "child",
+      "personality": [
+        "energetic",
+        "grumpy"
+      ],
+      "look": "a small round coral-red devil, short rounded horns, leaf-tipped tail, pot belly",
+      "voice": {
+        "vi": {
+          "name": "vi-VN-Chirp3-HD-Leda",
+          "rate": 1.06
+        },
+        "en": {
+          "name": "en-US-Chirp3-HD-Leda",
+          "rate": 1.06
+        }
+      }
+    },
+    "bac": {
+      "name_vi": "Bác nông dân",
+      "name_en": "The farmer",
+      "gender": "male",
+      "age": "elder",
+      "personality": [
+        "calm"
+      ],
+      "look": "a tall thin farmer, silver moustache, conical leaf hat, brown bà ba blouse",
+      "voice": {
+        "vi": {
+          "name": "vi-VN-Chirp3-HD-Charon",
+          "rate": 0.98
+        },
+        "en": {
+          "name": "en-US-Chirp3-HD-Charon",
+          "rate": 0.98
+        }
+      }
+    }
+  },
+  "scenes": [
+    {
+      "idx": 1,
+      "chars": [
+        "bac",
+        "quy"
+      ],
+      "lines": [
+        {
+          "speaker": "quy",
+          "vi": "Ai gõ cửa mà sập cả trần nhà ta vậy?",
+          "en": "Who knocks so hard the ceiling falls in?",
+          "emotion": "angry"
+        },
+        {
+          "speaker": "bac",
+          "vi": "Ủa, dưới đó có người ở hả?",
+          "en": "Oh. Somebody lives down there?"
+        }
+      ],
+      "show": "Chiều thu, bác nông dân cuốc đất: vung lên chậm, bổ xuống nhanh, đúng nhịp nhạc; sau nhát thứ hai bác dừng, với cán cuốc ra sau gãi lưng, mắt lim dim, rồi cuốc tiếp. Nhát thứ ba kêu keng, cán cuốc rung, cái rung chạy lên tay, lên vai, tới vành nón, rồi bác mới cúi nhìn xuống. Màn hình hạ xuống dưới mặt đất: lưỡi cuốc chạm nắp rương vàng, con quỷ vạm vỡ sừng dài, nanh dưới chìa, nằm ngủ khò trên rương ôm một đồng vàng như ôm gối, một nhúm đất rơi trúng mũi, quỷ phủi đi ngủ tiếp; chú giun nhìn lưỡi cuốc rồi nhìn quỷ. Quỷ mở một mắt, đào vèo lên và bật khỏi mặt đất như củ cà rốt, đứng cao tới ngực bác, mày cau, mắt vàng trợn lên, đất còn đội trên đầu như cái mũ, chống nạnh nói câu đầu. Bác không giật mình: bác đưa một ngón tay gạt cục đất trên đầu quỷ xuống, cúi nhòm vào cái lỗ, rồi mới hỏi.",
+      "beat": "hook"
+    },
+    {
+      "idx": 2,
+      "chars": [
+        "bac",
+        "quy"
+      ],
+      "lines": [
+        {
+          "speaker": "quy",
+          "vi": "Ta giàu lắm nha! Vàng cả rương luôn!",
+          "en": "I'm super rich! A whole chest of gold!",
+          "emotion": "happy"
+        },
+        {
+          "speaker": "quy",
+          "vi": "Có điều, cắn không được.",
+          "en": "It's just... you can't chew it.",
+          "emotion": "sad"
+        },
+        {
+          "speaker": "bac",
+          "vi": "Bụng cháu vừa nói gì đó?",
+          "en": "Did your tummy just say something?"
+        },
+        {
+          "speaker": "quy",
+          "vi": "Nó nói, chia ta nửa ruộng, ta cho bác rương vàng!",
+          "en": "It said: give me half the field, and you get the gold!",
+          "emotion": "sly"
+        },
+        {
+          "speaker": "bac",
+          "vi": "Vậy chia ngang nha. Một phần trên mặt đất, một phần dưới.",
+          "en": "Let's split it sideways, then. One part above the ground, one part below."
+        },
+        {
+          "speaker": "quy",
+          "vi": "Ta lấy trên! Phần dưới của bác. Cấm đổi nha!",
+          "en": "I call the top! The bottom's yours. No switching!",
+          "emotion": "happy"
+        }
+      ],
+      "show": "Quỷ đứng cạnh miệng lỗ, xoè tay khoe một đồng vàng và nói câu khoe giàu; nói xong quỷ hà hơi, lau đồng vàng vào bụng cho bóng. Quỷ ghé răng cắn thử, mặt nhăn lại, đồng vàng còn nguyên; quỷ giấu nó ra sau lưng rồi mới xìu giọng thú nhận. Bụng quỷ réo to, nón bác rung nhẹ; bác nghiêng đầu nhìn cái bụng, quỷ ôm bụng bằng hai tay, hỏi xong bác chờ, quỷ ghé tai nghe bụng mình như nghe điện thoại rồi mới láu lỉnh ra giá. Bác vuốt ria một lượt, kéo cán cuốc vạch một đường sáng ngang mặt đất, vừa nói vừa chỉ cán cuốc lên trên rồi xuống dưới. Quỷ nhìn đám lá xanh phía trên, liếc chỗ đất trơ phía dưới, nhảy phắt lên phía lá và chìa tay chốt. Hai bên bắt tay: bác chỉ lắc nhẹ mà cả người quỷ nảy lên nảy xuống ba cái, thả tay rồi quỷ vẫn còn nảy thêm một cái.",
+      "beat": "deal"
+    },
+    {
+      "idx": 3,
+      "chars": [
+        "bac",
+        "quy"
+      ],
+      "show": "Nắng: phía trên quỷ xách bình tưới đầy bằng hai tay, người chùng xuống, bước ba bước lạch bạch, tưới xong bình nhẹ bẫng làm quỷ ngửa ra sau một bước. Phía dưới, nước thấm xuống, một củ cải trắng phình lên một nấc, đẩy chú giun nhích sang bên. Mưa: quỷ hái một tàu lá rời dưới đất che cho cây chứ không che cho mình, đứng ướt sũng mà cười; phía dưới củ cải phình nấc nữa, chú giun bị ép cong như dấu hỏi. Trăng: quỷ dang tay đo tàu lá, thấy cao hơn hôm qua, ôm lá ngủ gật; bác nằm nghỉ, nón úp mặt, thò một tay kéo tấm khăn rằn đắp ngang bụng quỷ rồi lại nằm yên. Củ cải phình nấc cuối đánh phụp, chú giun dạt sát rương, nhìn lên quỷ, nhìn củ cải, nhìn khán giả.",
+      "beat": "build"
+    },
+    {
+      "idx": 4,
+      "chars": [
+        "bac",
+        "quy"
+      ],
+      "lines": [
+        {
+          "speaker": "quy",
+          "vi": "Nữa đi bác! Của ta hết đó!",
+          "en": "Keep it coming! It's all mine!",
+          "emotion": "happy"
+        },
+        {
+          "speaker": "quy",
+          "vi": "Khoan. Nãy giờ toàn là lá hả?",
+          "en": "Hold on. Has it been leaves this whole time?",
+          "emotion": "sad"
+        },
+        {
+          "speaker": "bac",
+          "vi": "Thì phần trên đó, cháu chọn mà.",
+          "en": "Well, that's the top part. You picked it."
+        }
+      ],
+      "show": "Bác nhổ củ cải theo nhịp: cúi, kéo, phụp, củ vào gùi bên bác, lá sang tay quỷ; quỷ ôm lá xếp thành đống, vỗ vỗ cho gọn, giục bác nhổ nữa. Ba củ nhanh dần, đống lá cao dần che kín quỷ, chỉ còn hai cái sừng ló ra. Tới củ to nhất, bác kéo lần đầu trượt tay, lùi một bước, nón lệch; bác sửa nón, xoa hai tay, chùng gối lấy đà, kéo bật củ lên và ôm nó ngả người ra sau. Bác ngắt chùm lá đặt nhẹ lên đỉnh đống, đống lá lún xuống, lộ mặt quỷ đang nhai một chiếc lá. Quỷ nhai chậm dần, ngừng, nhìn khán giả, nhìn đống lá của mình, nhìn gùi củ cải của bác, rồi mới hỏi. Bác trả lời hiền khô, tay phủi đất cho củ cải; chiếc lá trên môi quỷ từ từ rũ xuống.",
+      "beat": "payoff"
+    },
+    {
+      "idx": 5,
+      "chars": [
+        "bac",
+        "quy"
+      ],
+      "lines": [
+        {
+          "speaker": "quy",
+          "vi": "Không chịu! Mùa sau ta lấy phần dưới!",
+          "en": "No fair! Next season I get the bottom!",
+          "emotion": "angry"
+        },
+        {
+          "speaker": "bac",
+          "vi": "Ủa, cháu nói cấm đổi mà?",
+          "en": "Hm? I thought you said no switching."
+        },
+        {
+          "speaker": "quy",
+          "vi": "Cấm bác thôi! Ta thì đổi được.",
+          "en": "No switching for you! I'm allowed.",
+          "emotion": "sly"
+        },
+        {
+          "speaker": "bac",
+          "vi": "Ừ. Vậy mùa sau bác lấy phần trên.",
+          "en": "All right. Then next season I'll take the top."
+        }
+      ],
+      "show": "Quỷ giậm chân đòi đổi phần, mỗi cái giậm làm đống lá tụt xuống một chút, tới cái thứ ba thì lá đổ ụp lên người quỷ; quỷ chui đầu ra, một chiếc lá vắt ngang sừng. Bác đang uống ngụm nước, dừng gáo giữa chừng, hỏi lại chuyện cấm đổi. Quỷ khựng, liếc trái liếc phải, thổi chiếc lá trên trán đi rồi giơ một ngón tay giảng luật mới. Bác nhấc nón gật đầu, gió thổi qua, bác giữ nón lại rồi nhận lời. Lần này quỷ chìa tay trước, bám chắc hai chân xuống đất để khỏi nảy; bác chỉ đưa một ngón tay cho quỷ bắt, quỷ tự lắc lấy lắc để tới lúc chính mình nảy lên. Dưới đất, chú giun phủi bụi rơi trên đầu, nhìn khán giả, chậm rãi lắc đầu.",
+      "beat": "reversal"
+    },
+    {
+      "idx": 6,
+      "chars": [
+        "bac",
+        "quy"
+      ],
+      "show": "Hình như lộn ngược của mùa trước: dưới lòng đất quỷ nằm ngửa trên rương, vắt chân, đeo yếm, cầm thìa, mắt nhìn trần đất chờ củ to; phía trên bác làm việc một mình. Quỷ buộc cho chú giun một cái yếm bé xíu, giun nhìn yếm, nhìn khán giả, rồi cũng ngồi chờ. Mưa rơi, một giọt nước thấm xuống đúng trán quỷ; quỷ lấy thìa hứng giọt sau rồi đưa mời chú giun trước. Một sợi rễ mảnh thò xuống ngay trên đầu, quỷ mừng rỡ lấy hai tay đo, thấy bé tí, liền vỗ về nó như dỗ cho mau lớn. Phía trên, lúa vươn từng nấc rồi chín vàng rực, bông lúa cúi xuống; bác đưa tay nâng một bông trĩu nặng, gật đầu. Dưới đất quỷ đã ngủ, thìa dựng trên bụng lên xuống theo nhịp thở, còn chú giun thức, ngước nhìn sợi rễ vẫn y nguyên.",
+      "beat": "build"
+    },
+    {
+      "idx": 7,
+      "chars": [
+        "bac",
+        "quy"
+      ],
+      "lines": [
+        {
+          "speaker": "quy",
+          "vi": "Ra đây nào, củ bự của ta!",
+          "en": "Come to me, my great big veggie!",
+          "emotion": "happy"
+        },
+        {
+          "speaker": "quy",
+          "vi": "Ủa, củ đâu? Sao toàn râu?",
+          "en": "Huh? Where is it? Why is it all whiskers?",
+          "emotion": "sad"
+        }
+      ],
+      "show": "Phía trên, bác vác bó lúa vàng to trên vai, người chùng xuống, bước chậm từng bước ra khỏi khung hình, một bông lúa rơi lại, bác quay lại nhặt. Dưới đất, quỷ giật mình thức vì tiếng bước chân, chỉnh yếm, xoa hai tay bắt chước bác, nắm lấy chùm rễ và gọi củ ra. Quỷ kéo lần một, rễ chỉ giãn ra; quỷ đu cả người lên, hai chân hổng khỏi đất, gồng hết sức, lấy đà thật lâu như sắp kéo cả quả núi. Bựt một tiếng bé xíu: quỷ rơi ngồi phịch xuống rương, nắm rễ mảnh dính lên mặt thành bộ râu giống hệt ria của bác. Quỷ đứng hình nhìn khán giả, thò thìa gõ lên trần đất nghe cộc cộc rỗng không, rồi mới hỏi. Quỷ vuốt râu y như bác vuốt ria; chú giun nhìn, cố nhịn, rồi cười lăn, cái yếm lật lên che mặt.",
+      "beat": "payoff"
+    },
+    {
+      "idx": 8,
+      "chars": [
+        "bac",
+        "quy"
+      ],
+      "lines": [
+        {
+          "speaker": "quy",
+          "vi": "Mùa sau ta lấy cả trên, cả dưới, cả…",
+          "en": "Next season I want the top, and the bottom, and the...",
+          "emotion": "angry"
+        },
+        {
+          "speaker": "quy",
+          "vi": "Thôi. Ta đói quá à.",
+          "en": "Never mind. I'm just really hungry.",
+          "emotion": "sad"
+        },
+        {
+          "speaker": "bac",
+          "vi": "Phần trên là gạo, phần dưới là củ cải. Ăn đi cháu.",
+          "en": "Rice from the top, radish from the bottom. Eat up, little one."
+        },
+        {
+          "speaker": "quy",
+          "vi": "Ngon hơn vàng! Bác ơi, dạy cháu trồng với!",
+          "en": "It's better than gold! Will you teach me to grow it? Please?",
+          "emotion": "happy"
+        },
+        {
+          "speaker": "bac",
+          "vi": "Ừ. Từ nay mình trồng chung, ăn chung, khỏi chia nữa.",
+          "en": "Sure. From now on we grow together and eat together. No more splitting.",
+          "emotion": "happy"
+        }
+      ],
+      "show": "Đêm trăng, quỷ còn dính một sợi râu rễ, đứng giơ tay đòi cả trên cả dưới; chưa hết câu thì bụng réo to, lúa rạ rung, nón bác trượt xuống mắt. Quỷ ngồi phịch xuống, sừng rũ, nói nhỏ; bác đẩy nón lên, nhìn quỷ, quay lưng đi về phía nhà, quỷ tưởng bác bỏ đi nên quay mặt giấu, lấy đuôi quấn quanh mình. Ánh đèn lồng trở lại trước, rồi bác bưng bát cháo củ cải, bước rón rén cho khỏi sánh, đặt đúng trên vạch chia đất, xoay cán thìa về phía quỷ rồi mới mời. Quỷ nếm một thìa, đứng yên, mắt long lanh, hai sừng dựng lên từng cái một; quỷ thốt lên, tụt xuống lỗ, đội rương lên mà rương nặng quá, kẹt ở miệng lỗ. Bác đặt một tay kéo giúp, rương lên tới nơi thì bác không mở nắp, chỉ đẩy rương làm ghế, hai người ngồi chung. Bác nói câu cuối, lấy chân xoá vạch chia đất; quỷ múc một thìa đưa lại cho bác.",
+      "beat": "turn"
+    },
+    {
+      "idx": 9,
+      "chars": [
+        "bac",
+        "quy"
+      ],
+      "show": "Mùa xuân, quỷ đội chiếc nón lá rộng quá sụp xuống mũi, bắt chước bác từng động tác: xoa tay, vuốt cái ria không có, gãi lưng bằng cán cuốc nhỏ. Quỷ đào một cái hố nhỏ, đặt đồng vàng vào, lấp đất, vỗ nhẹ, rồi tưới nước thật cẩn thận. Bác đứng cạnh giơ tay định chỉ, nhìn mặt quỷ hớn hở, lại hạ tay xuống, chậm rãi kéo nón che mặt, vai rung nhẹ. Quỷ ngồi xuống cầm thìa chờ, liếc sang rồi vỗ vỗ chỗ đất cạnh mình, bác ngồi xuống chờ cùng, cũng cầm một cái thìa. Dưới đất, đồng vàng lọt xuống trước mặt chú giun; chú giun cắn thử, cứng quá, đứng hình đúng dáng quỷ ở đầu phim, nhìn khán giả. Màn hình khép tròn quanh chú giun, dừng lại một nhịp, chú giun thò ra gõ đồng vàng nghe keng, rồi khép hẳn.",
+      "beat": "button"
+    }
+  ],
+  "genre": "slapstick_pantomime",
+  "device": "The screen cuts through the ground: the audience sees both above and below, the devil sees only one half. The little worm is the audience sitting inside the film."
+}

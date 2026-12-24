@@ -1,0 +1,99 @@
+{
+  "story_id": "con-quy-va-bac-nong-dan-picture-euphemism",
+  "tale_slug": "con-quy-va-bac-nong-dan",
+  "style_key": "toon-cutaway",
+  "spot_color": "#B8862B",
+  "target_age_tier": "younger",
+  "characters": {
+    "quy": {
+      "name_vi": "Con quỷ",
+      "name_en": "The little devil",
+      "gender": "male",
+      "age": "child",
+      "personality": [
+        "energetic",
+        "grumpy"
+      ],
+      "look": "a small round coral-red devil, short rounded horns, leaf-tipped tail, pot belly",
+      "voice": {
+        "vi": {
+          "name": "vi-VN-Chirp3-HD-Leda",
+          "rate": 1.06
+        },
+        "en": {
+          "name": "en-US-Chirp3-HD-Leda",
+          "rate": 1.06
+        }
+      }
+    },
+    "bac": {
+      "name_vi": "Bác nông dân",
+      "name_en": "The farmer",
+      "gender": "male",
+      "age": "elder",
+      "personality": [
+        "calm"
+      ],
+      "look": "a tall thin farmer, silver moustache, conical leaf hat, brown bà ba blouse",
+      "voice": {
+        "vi": {
+          "name": "vi-VN-Chirp3-HD-Charon",
+          "rate": 0.98
+        },
+        "en": {
+          "name": "en-US-Chirp3-HD-Charon",
+          "rate": 0.98
+        }
+      }
+    }
+  },
+  "scenes": [
+    {
+      "idx": 1,
+      "show": "Bác nông dân cuốc ruộng. Con quỷ nhỏ ngồi trên rương vàng dưới lòng đất, đòi chia mùa màng.",
+      "lines": [
+        {
+          "speaker": "quy",
+          "vi": "Chia ta nửa ruộng đi bác!",
+          "en": "Give me half the field!",
+          "emotion": "neutral"
+        },
+        {
+          "speaker": "bac",
+          "vi": "Được, chia ngang nha.",
+          "en": "Sure, let's split it.",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    {
+      "idx": 2,
+      "show": "Mùa gặt, quỷ ôm đống lá, bác ôm đống củ. Quỷ giậm chân tiu nghỉu.",
+      "lines": [
+        {
+          "speaker": "quy",
+          "vi": "Sao toàn lá vậy?",
+          "en": "Why is it all leaves?",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    {
+      "idx": 3,
+      "show": "Quỷ chui xuống lỗ lấy rương. Bác nhìn quanh không thấy ai, rồi lấp kín miệng lỗ lại, giẫm cho đất phẳng lì. Dưới đất, quỷ gõ lên trần, gõ thưa dần, rồi nằm yên. Mùa sau, lúa trên chỗ ấy mọc tốt nhất ruộng và không ai thấy quỷ nữa.",
+      "lines": []
+    },
+    {
+      "idx": 4,
+      "show": "Bác ngồi trên bờ ruộng ăn cơm một mình, tươi cười.",
+      "lines": [
+        {
+          "speaker": "bac",
+          "vi": "Từ nay ruộng yên bình rồi.",
+          "en": "The field is peaceful now.",
+          "emotion": "neutral"
+        }
+      ]
+    }
+  ]
+}

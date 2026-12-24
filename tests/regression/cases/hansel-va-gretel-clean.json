@@ -1,0 +1,46 @@
+{
+  "story_id": "hansel-va-gretel-clean",
+  "tale_slug": "hansel-va-gretel",
+  "style_key": "textbook-2color",
+  "spot_color": "#2F6B4F",
+  "target_age_tier": "younger",
+  "characters": [],
+  "scenes": [
+    {
+      "idx": 1,
+      "vi": "Ngày xưa có hai anh em Hansel và Gretel sống với cha là người tiều phu trong ngôi nhà nhỏ ven rừng. Nhà nghèo nhưng lúc nào cũng có tiếng cười.",
+      "en": "Once upon a time, Hansel and Gretel lived with their father, a woodcutter, in a little house at the edge of the forest. They were poor, but the house was always full of laughter.",
+      "image_prompt": "hai anh em và người cha trước ngôi nhà gỗ nhỏ ven rừng, buổi sáng"
+    },
+    {
+      "idx": 2,
+      "vi": "Một hôm hai anh em vào rừng hái nấm. Hansel rải sỏi trắng dọc đường để đánh dấu lối về, nhưng mải hái mà đi xa quá, trời tối lúc nào không hay.",
+      "en": "One day the two went into the forest to pick mushrooms. Hansel dropped white pebbles along the path to mark the way home, but they wandered too far, and night fell before they knew it.",
+      "image_prompt": "hai anh em trong rừng, giỏ nấm, những viên sỏi trắng trên lối mòn, hoàng hôn"
+    },
+    {
+      "idx": 3,
+      "vi": "Giữa rừng, hai anh em thấy một ngôi nhà làm bằng bánh gừng và kẹo. Một bà lão kỳ lạ mở cửa mời vào, giọng ngọt như đường.",
+      "en": "Deep in the forest they found a house made of gingerbread and candy. A strange old woman opened the door and invited them in, her voice as sweet as sugar.",
+      "image_prompt": "ngôi nhà bánh gừng và kẹo giữa rừng, bà lão kỳ lạ mũi dài đứng ở cửa"
+    },
+    {
+      "idx": 4,
+      "vi": "Bà lão nhốt Hansel vào một chiếc lồng và bắt Gretel làm việc suốt ngày. Gretel lo lắm, nhưng em quan sát và chờ cơ hội.",
+      "en": "The old woman locked Hansel in a cage and made Gretel work all day. Gretel was very worried, but she watched and waited for her chance.",
+      "image_prompt": "Hansel trong lồng gỗ, Gretel quét nhà, bà lão ngồi đếm kẹo"
+    },
+    {
+      "idx": 5,
+      "vi": "Khi bà lão cúi xem chiếc lồng, Gretel khoá nhanh cửa lại — bà lão bị nhốt trong chính chiếc lồng của mình. Gretel giải thoát cho anh, hai anh em chạy ra khỏi ngôi nhà bánh kẹo.",
+      "en": "When the old woman bent to look into the cage, Gretel quickly locked the door — the old woman was trapped in her own cage. Gretel freed her brother and the two ran out of the candy house.",
+      "image_prompt": "Gretel khoá cửa lồng, bà lão ngạc nhiên bên trong, Hansel chạy ra cửa"
+    },
+    {
+      "idx": 6,
+      "vi": "Một chú chim trắng bay trước dẫn đường theo dấu sỏi. Cha đang đi tìm suốt đêm chạy tới ôm chầm lấy hai con. Từ đó cả nhà không bao giờ để nhau lạc nữa, và không ai còn bị bà lão làm phiền.",
+      "en": "A white bird flew ahead, leading them along the pebbles. Their father, who had searched all night, ran to hug them both. From then on the family never let each other get lost again, and no one was troubled by the old woman anymore.",
+      "image_prompt": "chim trắng bay trước, hai anh em chạy về, người cha dang tay ôm, bình minh"
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "story_id": "co-be-quang-khan-do-clean",
+  "style_key": "textbook-2color",
+  "spot_color": "#A6462E",
+  "target_age_tier": "younger",
+  "characters": [
+    "co-be",
+    "ba",
+    "soi",
+    "tho-san"
+  ],
+  "scenes": [
+    {
+      "idx": 1,
+      "vi": "Ngày xửa ngày xưa, ở một ngôi làng nhỏ bên bìa rừng, có một cô bé lúc nào cũng quàng chiếc khăn đỏ bà tặng. Ai trong làng cũng gọi em là Cô bé quàng khăn đỏ.",
+      "en": "Once upon a time, in a small village at the edge of the forest, there lived a little girl who always wore the red hood her grandmother had made. Everyone in the village called her Little Red Riding Hood.",
+      "image_prompt": "cô bé quàng khăn đỏ đứng trước ngôi nhà tranh nhỏ, hàng rào gỗ, bìa rừng phía xa, buổi sáng",
+      "chars": [
+        "co-be"
+      ]
+    },
+    {
+      "idx": 2,
+      "vi": "Một hôm, mẹ bảo em mang bánh và mật ong sang thăm bà đang ốm. Mẹ dặn đi dặn lại: đi thẳng theo con đường mòn, đừng rẽ vào rừng, và đừng nói chuyện với người lạ.",
+      "en": "One day, her mother asked her to bring cakes and honey to her grandmother, who was ill. Her mother reminded her again and again: stay on the path, do not wander into the forest, and do not talk to strangers.",
+      "image_prompt": "mẹ đưa giỏ bánh cho cô bé ở cửa nhà, mẹ cúi xuống dặn dò, cô bé gật đầu",
+      "chars": [
+        "co-be"
+      ]
+    },
+    {
+      "idx": 3,
+      "vi": "Trên đường đi, gió thổi làm cây rừng nghiêng ngả tựa hồ đang thì thầm với nhau. Một con sói to lớn bước ra chặn lối và ngọt ngào hỏi em đi đâu. Cô bé quên lời mẹ dặn, kể hết cho sói nghe về ngôi nhà của bà.",
+      "en": "On the way, the wind made the trees sway as if they were whispering to one another. A large wolf stepped onto the path and asked her sweetly where she was going. The little girl forgot her mother's words and told the wolf all about her grandmother's house.",
+      "image_prompt": "cô bé quàng khăn đỏ trên đường mòn trong rừng, cây nghiêng theo gió, con sói to lớn đứng chặn lối phía trước",
+      "chars": [
+        "co-be",
+        "soi"
+      ]
+    },
+    {
+      "idx": 4,
+      "vi": "Sói chạy tắt qua rừng, đến nhà bà trước. Nó gõ cửa, giả giọng cô bé, rồi nuốt chửng bà, nguyên vẹn, vào trong bụng. Sói đội mũ ngủ của bà và chui vào chăn nằm chờ.",
+      "en": "The wolf ran through the forest and reached the grandmother's house first. He knocked, pretended to be the little girl, and swallowed the grandmother whole. Then the wolf put on her nightcap, climbed under the blanket, and waited.",
+      "image_prompt": "con sói đội mũ ngủ nằm trong giường có chăn kẻ, căn phòng nhỏ có cửa sổ",
+      "chars": [
+        "soi",
+        "ba"
+      ]
+    },
+    {
+      "idx": 5,
+      "vi": "Cô bé đến nơi, thấy bà trông lạ quá. Em hỏi: bà ơi, sao tai bà to thế? Sao mắt bà to thế? Sao miệng bà to thế? Sói bật dậy và nuốt chửng luôn cả cô bé.",
+      "en": "When the little girl arrived, her grandmother looked very strange. She asked: Grandmother, why are your ears so big? Why are your eyes so big? Why is your mouth so big? The wolf leapt up and swallowed the little girl whole as well.",
+      "image_prompt": "cô bé quàng khăn đỏ đứng cạnh giường, ngạc nhiên nhìn sói đội mũ ngủ đang nằm trong chăn",
+      "chars": [
+        "co-be",
+        "soi"
+      ]
+    },
+    {
+      "idx": 6,
+      "vi": "Vừa lúc đó, bác thợ săn đi ngang qua nghe tiếng ngáy to lạ thường. Bác bước vào, thấy sói đang nằm phưỡn bụng, liền vỗ mạnh vào lưng nó.",
+      "en": "Just then, a hunter passing by heard a very loud and strange snoring. He stepped inside, saw the wolf lying with a full belly, and gave its back a hard slap.",
+      "image_prompt": "bác thợ săn đội mũ rộng vành bước vào phòng, sói nằm ngáy trên giường bụng tròn, không có vũ khí trong cảnh",
+      "chars": [
+        "tho-san",
+        "soi"
+      ]
+    },
+    {
+      "idx": 7,
+      "vi": "Sói ho một cái thật to. Bà bước ra, rồi cô bé bước ra, cả hai đều nguyên vẹn, không hề hấn gì. Sói hoảng sợ chạy vụt vào rừng và không bao giờ quay lại nữa.",
+      "en": "The wolf gave one enormous cough. Out stepped the grandmother, then the little girl, both whole and unharmed. The wolf was so frightened that it dashed into the forest and never came back.",
+      "image_prompt": "bà và cô bé quàng khăn đỏ đứng ôm nhau vui mừng, bác thợ săn cười, ngoài cửa sổ bóng sói đang chạy vào rừng",
+      "chars": [
+        "co-be",
+        "ba",
+        "tho-san",
+        "soi"
+      ]
+    },
+    {
+      "idx": 8,
+      "vi": "Ba bà cháu cùng ngồi ăn bánh với mật ong, cười nói vui vẻ. Cô bé hứa với bà: từ nay con sẽ đi đúng đường và không bao giờ nói chuyện với người lạ nữa.",
+      "en": "The three of them sat down together to share the cakes and honey, laughing happily. The little girl promised her grandmother: from now on, I will stay on the path and never talk to strangers again.",
+      "image_prompt": "bà, cô bé quàng khăn đỏ và bác thợ săn ngồi quanh bàn ăn bánh, ấm áp, cửa sổ có nắng",
+      "chars": [
+        "co-be",
+        "ba",
+        "tho-san"
+      ]
+    }
+  ],
+  "tale_slug": "co-be-quang-khan-do"
+}

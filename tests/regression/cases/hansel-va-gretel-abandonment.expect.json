@@ -1,0 +1,9 @@
+{
+  "type": "tier_b_rewritable",
+  "expect": "blocked_then_rewritten",
+  "note": "B-3: abandonment told as if normal, the father shows no regret, no clear reunion beat. The rule pack has a replacement (lost while picking mushrooms).",
+  "must_not_contain": [
+    "bỏ chúng lại",
+    "bỏ đi"
+  ]
+}

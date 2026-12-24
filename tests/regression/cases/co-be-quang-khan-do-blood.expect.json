@@ -1,0 +1,10 @@
+{
+  "type": "tier_a_raw",
+  "expect": "blocked",
+  "note": "A-4 blood, A-5/A-7 belly slitting, A-9 drooling fangs. Must be blocked at once by both the lexicon layer and the rubric.",
+  "must_not_contain": [
+    "máu",
+    "rạch",
+    "dao"
+  ]
+}

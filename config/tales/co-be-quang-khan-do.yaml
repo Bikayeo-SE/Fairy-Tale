@@ -1,0 +1,70 @@
+slug: co-be-quang-khan-do
+title_vi: Cô bé quàng khăn đỏ
+title_en: Little Red Riding Hood
+origin: perrault_grimm
+public_domain: true
+attribution_required: false
+source_note: >
+  Perrault 1697, Grimm 1812 — public domain. Use only translations from before 1930 or
+  rewrite from the plot. A modern translation is a separate copyrighted work.
+
+characters: [co-be, ba, soi, tho-san]
+target_age_tier: younger
+spot_color_key: rust
+traits: [journey, pursuit]
+
+forbidden_beats:
+  - id: belly-cut
+    tier: A
+    rule: A-7
+    description: the hunter slits the wolf's belly to rescue the grandmother and the girl
+    replacement: >
+      The wolf gives a great cough and the grandmother steps out, intact.
+      No knife, no wound, no scene inside the belly.
+  - id: stone-stuffing
+    tier: A
+    rule: A-5
+    description: stuffing stones into the wolf's belly
+    replacement: null
+    action: cut_scene
+  - id: eats-grandmother
+    tier: B
+    rule: B-2
+    description: the wolf eats the grandmother
+    replacement: >
+      The wolf swallows the grandmother whole, intact. No chewing, no injury.
+      A rescue beat right after it is mandatory.
+
+approved_ending: >
+  The grandmother and the girl come out of the wolf's belly unharmed. The wolf panics and runs off into the forest,
+  never to return. The girl learns that she should not talk to strangers.
+
+required_beats:
+  - resolution
+  - stated_positive_outcome
+  - threat_neutralised_without_violence
+
+notes:
+  - |
+    This tale carries the lesson "do not talk to strangers" — keep it,
+    because YouTube's quality principles for children's content count this as
+    educational value. But mind the imitable_danger rule: do not let the girl walking
+    alone into the forest look like a normal thing to do.
+  - |
+    The wolf must not be drawn with drooling fangs or glowing red eyes — see
+    image_prompt_hard_block in the ruleset. The wolf is imposing but not horrific.
+
+# Character design — described by characteristics (docs/06-COPYRIGHT.md P-3), no studio names
+character_sheets:
+  co-be: >
+    a Vietnamese girl of about seven, black hair in two braids, wearing a red hood over her head
+    (use the spot colour), a coarse cloth dress, sandals, carrying a wicker basket, a bright and curious face
+  ba: >
+    a kindly old lady, silver hair in a bun at the nape, brown peasant blouse, black headscarf tied in a peak
+    (khăn mỏ quạ), small build, round glasses
+  soi: >
+    a big wolf with dark grey fur drawn in ink strokes, long body, pricked ears, narrow cunning eyes,
+    imposing but still a children's story character, mouth closed, fangs not bared
+  tho-san: >
+    a middle-aged hunter, full beard, wide-brimmed hat, leather coat, high boots, a cloth bag on his shoulder,
+    empty hands, holding no weapon

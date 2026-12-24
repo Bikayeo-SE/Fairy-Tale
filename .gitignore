@@ -1,0 +1,56 @@
+.env
+*.pyc
+__pycache__/
+.venv/
+venv/
+out/renders/*
+out/smoke/
+out/logs/*
+!out/renders/.gitkeep
+!out/logs/.gitkeep
+assets/chars/*
+assets/scenes/*
+!assets/chars/.gitkeep
+!assets/scenes/.gitkeep
+*.mp4
+*.wav
+*.png
+!docs/**/*.png
+.DS_Store
+Thumbs.db
+out/work/
+.pytest_cache/
+.ruff_cache/
+secrets/
+out/screenings/
+out/claude_llm/
+out/queue/
+tests/regression/report.json
+assets/style/*
+!assets/style/.gitkeep
+# Heavy CC0 meshes (tens of MB per character) — LICENSES.md in the same directory is still committed normally.
+assets/cast/base/**/*.glb
+out/policy/
+out/publish/
+out/publications.jsonl
+out/reporting/
+out/reports/
+/tools/
+# 3D workshop frames, audio and stamps: can be rebuilt from scripts/shots/. The film crew's papers (out/studio/*.json, *.md) are kept because the shot list is read from them.
+out/workshop/
+out/studio/**/*.jpg
+
+# This repo holds TOOLING only. Scripts and everything specific to one film are kept by each person on their own machine (D-081).
+/examples/*
+!/examples/README.md
+/out/studio/
+/assets/voice/
+/scripts/shots/
+# phim_ film, tieng_ sound, vai_ role, thu_ trial, to_ban_do_ map colouring: prefixes of those private files
+/scripts/phim_*.py
+/scripts/tieng_*.py
+/scripts/vai_*.py
+/scripts/thu_*.py
+/scripts/draw_*.py
+/scripts/to_ban_do_*.py
+/docs/superpowers/plans/2026-09-22-gems-stage5-real-render.md

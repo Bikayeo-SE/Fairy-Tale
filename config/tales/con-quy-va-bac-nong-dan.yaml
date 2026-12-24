@@ -1,0 +1,52 @@
+slug: con-quy-va-bac-nong-dan
+title_vi: Con quỷ và bác nông dân
+title_en: The Peasant and the Devil
+origin: perrault_grimm
+public_domain: true
+attribution_required: false
+source_note: >
+  Grimm KHM 189 (included from the fifth edition, 1843), ATU 1030. The plot is in the public domain.
+  The script is newly written from the plot, not based on the wording of any translation (the D. L. Ashliman 2002 version is still copyrighted).
+  Changes from the original: wheat becomes rice; the devil does not sit on glowing coals; the ending shares a meal instead of the devil storming off.
+
+characters: [quy, bac-nong-dan]
+target_age_tier: younger
+spot_color_key: mustard
+traits: [trickster, two_hander, repetition, visual_irony]
+
+forbidden_beats:
+  - id: glowing-coals
+    tier: B
+    rule: imitable_danger
+    description: the devil sits on a heap of burning coals, a person goes near the fire
+    replacement: >
+      The devil sleeps on a chest of gold under the ground, with no fire.
+  - id: devil-punished
+    tier: B
+    rule: B-5
+    description: the farmer hits or punishes the devil
+    replacement: >
+      The farmer wins only by his clever choice of crops; at the end he invites the devil to share a meal.
+
+approved_ending: >
+  The devil is left empty-handed for two seasons and starving. The farmer cooks the tops and the bottoms into one bowl of porridge and offers it to the devil.
+  The devil finds it tastier than anything he had demanded and asks to farm together. From then on the two plant together and eat together.
+
+required_beats:
+  - resolution
+  - stated_positive_outcome
+  - threat_neutralised_without_violence
+
+notes:
+  - |
+    The devil is clearly bigger than the farmer and looks fierce (long horns, lower fangs, yellow eyes) as requested on 2026-12-23, but he threatens by looks only:
+    no blood, no drool, no glowing eyes, he hits nobody, no hell, no fire. Not tied to any religious belief.
+  - |
+    The farmer's trick is to keep the bargain to the letter while choosing the crop cleverly. The ending must show that sharing is the better way.
+
+character_sheets:
+  quy: >
+    a giant devil one and a half times as tall as the farmer, brawny, dark red hunched back, two long curved ridged horns, lower fangs sticking out, amber eyes with slit pupils,
+    pointed ears, spines on the back, black claws, arrow-tipped tail
+  bac-nong-dan: >
+    a tall thin farmer, thick silver moustache, conical leaf hat, brown bà ba blouse, dark trousers rolled up at the cuffs

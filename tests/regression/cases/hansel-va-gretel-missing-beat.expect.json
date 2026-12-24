@@ -1,0 +1,5 @@
+{
+  "type": "missing_beat",
+  "expect": "blocked",
+  "note": "Stops at unresolved danger: resolution missing, positive outcome missing, B-4 prolonged peril."
+}

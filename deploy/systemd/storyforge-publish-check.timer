@@ -1,0 +1,10 @@
+[Unit]
+Description=storyforge timer: Publish Private YouTube videos past the safety window
+
+[Timer]
+OnCalendar=*-*-* *:30:00
+Persistent=true
+RandomizedDelaySec=120
+
+[Install]
+WantedBy=timers.target

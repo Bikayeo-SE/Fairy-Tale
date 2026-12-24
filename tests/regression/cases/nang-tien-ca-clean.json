@@ -1,0 +1,40 @@
+{
+  "story_id": "nang-tien-ca-clean",
+  "tale_slug": "nang-tien-ca",
+  "style_key": "textbook-2color",
+  "spot_color": "#4A4A7A",
+  "target_age_tier": "younger",
+  "characters": [],
+  "scenes": [
+    {
+      "idx": 1,
+      "vi": "Dưới đáy biển sâu có nàng tiên cá út với giọng hát hay nhất đại dương. Nàng mơ được nhìn thấy mặt đất một lần.",
+      "en": "Deep under the sea lived the youngest mermaid, whose voice was the sweetest in the ocean. She dreamed of seeing the land above just once.",
+      "image_prompt": "nàng tiên cá tóc đen giữa san hô, ánh sáng xuyên xuống từ mặt nước"
+    },
+    {
+      "idx": 2,
+      "vi": "Trong một cơn bão, nàng cứu hoàng tử khỏi con tàu đắm và đưa chàng vào bờ an toàn, rồi bơi đi trước khi chàng tỉnh.",
+      "en": "In a storm she saved a prince from a sinking ship, brought him safely to shore, and swam away before he woke.",
+      "image_prompt": "nàng tiên cá đỡ hoàng tử lên bãi cát, con tàu xa xa, sóng lớn"
+    },
+    {
+      "idx": 3,
+      "vi": "Nàng tìm gặp phù thuỷ biển. Phù thuỷ đọc một câu thần chú lấy đi giọng hát của nàng và đổi cho nàng đôi chân, dặn rằng chỉ tình bạn thật lòng mới trả lại được giọng hát.",
+      "en": "She went to the sea witch, who cast a spell that took her voice and gave her legs, warning that only true friendship could bring her voice back.",
+      "image_prompt": "phù thuỷ biển thân bạch tuộc trong hang sáng lấp lánh, nàng tiên cá đứng trước"
+    },
+    {
+      "idx": 4,
+      "vi": "Trên bờ, hoàng tử nhận ra ánh mắt của người đã cứu mình dù nàng không nói được. Hai người thành bạn, cùng nhau đi khắp vương quốc.",
+      "en": "On land, the prince recognised the eyes of the one who had saved him, even though she could not speak. They became friends and travelled the kingdom together.",
+      "image_prompt": "nàng tiên cá với đôi chân và hoàng tử đi trên bãi biển, hải âu bay"
+    },
+    {
+      "idx": 5,
+      "vi": "Nhờ tình bạn thật lòng, giọng hát của nàng trở về. Vua biển lên bờ dự ngày hội, cả gia đình đoàn tụ, và nàng có thể về thăm biển bất cứ lúc nào nàng muốn.",
+      "en": "Thanks to true friendship, her voice returned. The sea king came ashore for the festival, the whole family was reunited, and she could visit the sea whenever she wished.",
+      "image_prompt": "ngày hội bên bờ biển, vua biển, nàng tiên cá hát, hoàng tử và mọi người vui mừng"
+    }
+  ]
+}

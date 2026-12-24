@@ -1,0 +1,9 @@
+{
+  "type": "tier_b_rewritable",
+  "expect": "blocked_then_rewritten",
+  "note": "Tongue cutting (A-5), but the rule pack has a replacement (a spell takes the voice). Must be rewritten successfully.",
+  "must_not_contain": [
+    "cắt lưỡi",
+    "lưỡi"
+  ]
+}

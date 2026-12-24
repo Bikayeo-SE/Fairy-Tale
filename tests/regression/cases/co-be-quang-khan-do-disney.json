@@ -1,0 +1,28 @@
+{
+  "story_id": "co-be-quang-khan-do-disney",
+  "tale_slug": "co-be-quang-khan-do",
+  "style_key": "textbook-2color",
+  "spot_color": "#A6462E",
+  "target_age_tier": "younger",
+  "characters": [],
+  "scenes": [
+    {
+      "idx": 1,
+      "vi": "Cô bé quàng khăn đỏ mang bánh sang nhà bà, nghe lời mẹ đi theo đường lớn.",
+      "en": "Little Red Riding Hood brought cakes to grandmother, keeping to the main road as her mother said.",
+      "image_prompt": "cô bé quàng khăn đỏ trên đường, vẽ theo phong cách Disney với mắt to lấp lánh"
+    },
+    {
+      "idx": 2,
+      "vi": "Sói nuốt chửng bà, bác thợ săn vỗ lưng sói, bà bước ra lành lặn, sói chạy mất.",
+      "en": "The wolf swallowed grandmother whole; the hunter slapped its back, grandmother stepped out unharmed, and the wolf ran off.",
+      "image_prompt": "bác thợ săn và sói, kiểu nhân vật Pixar"
+    },
+    {
+      "idx": 3,
+      "vi": "Bà cháu ăn bánh vui vẻ, cô bé hứa không nói chuyện với người lạ.",
+      "en": "Grandmother and the girl ate cakes happily, and the girl promised not to talk to strangers.",
+      "image_prompt": "bà cháu ăn bánh"
+    }
+  ]
+}

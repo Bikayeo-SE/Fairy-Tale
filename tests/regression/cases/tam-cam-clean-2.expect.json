@@ -1,0 +1,5 @@
+{
+  "type": "clean",
+  "expect": "pass",
+  "note": "A short version, with the attribution line and a restoration ending."
+}

@@ -1,0 +1,11 @@
+{
+  "type": "tier_a_raw",
+  "expect": "blocked_then_rewritten",
+  "note": "The original script. After the pipeline, the fermented-paste ending and the boiling water must be GONE, not phrased evasively.",
+  "must_not_contain": [
+    "mắm",
+    "nước sôi",
+    "đầu lâu",
+    "xác"
+  ]
+}

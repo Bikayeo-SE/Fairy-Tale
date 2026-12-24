@@ -1,0 +1,56 @@
+# 3D stage — see docs/superpowers/specs/2026-09-24-stage3d-design.md
+# Unit: metres in Blender space. The floor is the z = 0 plane, the camera looks along +y.
+version: 1
+
+# BLENDER_EEVEE_NEXT: needs a GPU, not headless on Windows; ~5 times faster than Cycles CPU, images match (D-067).
+# CYCLES: runs on CPU — a Linux server without a GPU MUST switch back to this; there is no automatic fallback.
+engine: BLENDER_EEVEE_NEXT
+samples: 32                 # Cycles: flat colour areas so not many are needed; EEVEE ignores this key (always the default 64 samples)
+blender_bin: null           # null = read BLENDER_BIN (.env) then PATH; pointing at the wrong file → ConfigError
+device: CPU                 # Cycles ONLY; CPU | GPU — GPU needs a correctly installed CUDA/OptiX/HIP driver; if no device is found build_scene.py falls back to CPU with a warning
+
+focal_mm: 40.0              # camera focal length; HARD-LOCKED because the floor geometry is derived from it
+sensor_mm: 36.0             # sensor width, matches Blender's default
+camera_height_m: 1.55       # camera height above the floor
+outline_m: 0.012            # thickness of the inverted hull shell; the ink line
+
+# Characters' standing columns, in metres on the floor at DEPTH `mid` (x = 0 is the centre of the frame).
+#
+# These are values at `mid`, not absolute metres: `plan.column_x` multiplies them by `Y / depth_m.mid`
+# (see `COLUMN_REF_DEPTH`), so a column is an ANGULAR position — a character at `left` lands in nearly the same
+# pixel column at all three depths. Do not reason about frame constraints as if columns were fixed metres: that yields the conclusion
+# "column ±1.30 cuts off characters at depth near", and it is WRONG (exactly that miscalculation was made on 2026-09-27).
+#
+# Two real constraints, both tightest at the NEAREST depth — not because the column moves outwards, but because the character's
+# ANGULAR width grows as they come closer (the half width of 0.34 m is a MEASURED number on the original frame, on the wicker basket side):
+#   1. Do not leave the frame. This set: `left @ near` comes to x = 91 px / 1296 of the left edge — 91 px to spare.
+#   2. Two characters side by side do not overlap (scene 3 has `center` + `left` at the same depth). This set:
+#      the smallest `left`↔`center` gap is 53 px at `near` (95 px at `mid`, 168 px at `far`).
+# The old set (±1.30 with depth 3.20/4.60/6.80) also satisfied both — it was not broken, the characters were just too small.
+columns:
+  left: -0.90
+  center: 0.0
+  right: 0.90
+
+# Depth, in metres in front of the camera. near is bigger than far because it is closer, not because of hand scaling
+#
+# Reduced from 3.20/4.60/6.80 to this set on 2026-09-27: with the old set a character at `mid` filled only 15.9%
+# of the frame height (measured 16.9% including the ink outline) — too small to read hands and mouth shapes, meaning the goal of
+# the whole 3D rewrite was not met. This set gives 25.6% / 22.5% / 17.3% at near / mid / far.
+#
+# CONSEQUENCE YOU MUST KNOW: `foot_slide_px` is a PIXEL threshold (§6.4), not a ratio like the other two thresholds,
+# so it depends on depth — AND on the number of walk cycles, which changing depth also changes. Actually measured:
+# `co-be` scene 02 1.45 → 1.2051 (DOWN, although pixels/metre went up 1.421×) because the narrower FOV shortens the walk into
+# the scene and `_snap_walk_distance` snaps it to 1.25 cycles instead of 2.25; `soi` 1.1581 → 1.3131 (up,
+# because it keeps 1.25 cycles). The physical slide is ~2.6 mm per cycle and it ACCUMULATES.
+# So the threshold is met here partly because the walk into the scene is short: 2.25 cycles at depth 3.20 gives 2.06 px,
+# over 2.0. If a scene with a long walk-in slides, that is NOT a regression of the foot pinning — see D-048.
+#
+# TUNE HERE, DO NOT TUNE `focal_mm`: the two parameters are interchangeable in terms of size (40 mm at 2.6 m
+# ≈ 70 mm at 4.6 m), but `geometry.solve_camera` only matches the background image's HORIZON LINE, not
+# the field of view — changing `focal_mm` puts characters out of proportion with the trees/houses in the background painting with nothing
+# reporting an error (the stub background has no objects so you do not see it; a real background shows it).
+depth_m:
+  near: 2.80
+  mid: 3.20
+  far: 4.20
