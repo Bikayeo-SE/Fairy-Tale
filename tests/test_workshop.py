@@ -1,6 +1,7 @@
 """3D workshop: the pure computation parts (no Blender needed)."""
 
 import importlib.util
+import os
 
 import pytest
 
@@ -43,8 +44,32 @@ def test_code_change_expires_old_frames(tmp_path):
     assert workshop._code_stamp(f, {"length": 1}) != a != workshop._code_stamp(f, {"length": 2})
 
 
+def test_each_film_has_its_own_folder(tmp_path, monkeypatch):
+    """Two films both have a c1: the second must not read or overwrite the first one's code and frames."""
+    monkeypatch.setattr(workshop, "FILM_CONFIG", tmp_path / "workshop.json")
+    assert workshop.film_dirs() == (workshop.SHOTS_DIR, workshop.OUTPUT_DIR)
+    workshop.FILM_CONFIG.write_text('{"script": "examples/x.json", "dir": "film-two"}')
+    assert workshop.film_dirs() == (workshop.SHOTS_DIR / "film-two", workshop.OUTPUT_DIR / "film-two")
+    job = workshop.full_quality_job({"id": "c1", "timing": 1.0, "length": 1.0, "lines": []})
+    assert "/scripts/shots/film-two/c1.py" in job["file"] and "/out/workshop/film-two/c1/" in job["out"]
+    workshop.FILM_CONFIG.write_text('{"script": "examples/x.json", "dir": "../x"}')
+    with pytest.raises(workshop.ConfigError):
+        workshop.film_dirs()
+
+
+def test_modules_prefer_the_film_own_copy(tmp_path, monkeypatch):
+    monkeypatch.setattr(workshop, "SHOTS_DIR", tmp_path)
+    (tmp_path / "two").mkdir()
+    for p in ("_yard.py", "two/_yard.py"):
+        (tmp_path / p).write_text("a = 1")
+    (tmp_path / "two/c1.py").write_text("import _yard")
+    ds = workshop.module_files(tmp_path / "two/c1.py")
+    assert tmp_path / "two/_yard.py" in ds and tmp_path / "_yard.py" not in ds
+
+
 def test_code_inside_blender_does_not_import_storyforge():
-    for p in [*workshop.BL.glob("*.py"), *workshop.SHOTS_DIR.glob("*.py")]:
+    inside_blender = [p for p in workshop.SHOTS_DIR.rglob("*.py") if p.name.startswith("_") or "def perform(" in p.read_text(encoding="utf-8")]  # the rest are sheet builders run outside Blender
+    for p in [*workshop.BL.glob("*.py"), *inside_blender]:
         assert not any(d.strip().startswith(("import storyforge", "from storyforge")) for d in p.read_text(encoding="utf-8").splitlines()), p
 
 
@@ -61,6 +86,36 @@ def test_odd_frame_check_catches_broken_frame(tmp_path):
         ImageDraw.Draw(im).rectangle((600, 20, 760, 140), fill="black")
         im.save(tmp_path / "00003.png")
     assert workshop.odd_frames(tmp_path, 7) == [3]
+
+
+def test_odd_frames_catches_a_run_of_frames_and_lost_transparency(tmp_path):
+    """Two broken frames in a row, and a frame that only lost its transparency, are both exposed."""
+    from PIL import Image, ImageDraw
+
+    for i in range(12):
+        im = Image.new("RGBA", (960, 540), "#88AACC")
+        ImageDraw.Draw(im).ellipse((40 + i * 6, 200, 200 + i * 6, 400), fill="#AA3322")
+        if i in (3, 4):  # washed out
+            im = Image.blend(im, Image.new("RGBA", im.size, "white"), .5)
+        if i in (5, 6):  # a small shape out and back within two frames is real motion
+            ImageDraw.Draw(im).rectangle((600, 20, 760, 140), fill="black")
+        if i == 8:
+            im.putalpha(Image.new("L", im.size, 120))
+        im.save(tmp_path / f"{i:05d}.png")
+    assert workshop.odd_frames(tmp_path, 12) == [3, 4, 8]
+
+
+def test_gpu_resets_slow_down_then_stop(tmp_path, monkeypatch):
+    """No recent reset: as asked. One: a single process. Two: refuse to render. Old reports do not count."""
+    monkeypatch.setattr(workshop, "GPU_RESET_DIR", tmp_path)
+    (tmp_path / "old.gpuRestart").touch()
+    os.utime(tmp_path / "old.gpuRestart", (0, 0))
+    assert workshop.blender_count(2) == 2
+    (tmp_path / "a.gpuRestart").touch()
+    assert workshop.blender_count(2) == 1
+    (tmp_path / "b.gpuRestart").touch()
+    with pytest.raises(RuntimeError, match="reset 2 times"):
+        workshop.blender_count(2)
 
 
 def test_modules_follow_the_import_path(tmp_path):
@@ -127,6 +182,35 @@ def test_dissolve_does_not_change_length(tmp_path):
     assert ink(a[7]) == 0 < ink(a[8]) < ink(a[11]) < 200
 
 
+def test_wipe_and_iris_keep_the_frame_count(tmp_path):
+    import numpy as np
+    from PIL import Image
+
+    def frames(name, shade):
+        out = [tmp_path / f"{name}{i}.png" for i in range(12)]
+        for p in out:
+            Image.new("RGBA", (64, 36), (shade, shade, shade, 255)).save(p)
+        return out
+
+    def pixels(p):
+        with Image.open(p) as im:
+            assert im.mode == "RGBA"  # a mode change mid-sequence makes ffmpeg truncate the film
+            return np.asarray(im)[..., 0].astype(int)
+
+    dark, light = frames("a", 0), frames("b", 200)
+    b = workshop.wipe(dark[-1], light, 4, tmp_path / "q")
+    covered = [(pixels(p) > 100).mean() for p in b[:5]]
+    assert len(b) == 12 and 0 < covered[0] < covered[1] < covered[3] < covered[4] == 1
+    assert pixels(b[1])[18, 0] == 200 and pixels(b[1])[18, -1] == 0  # left to right
+    opening, closing = workshop.iris(light, 5, True, tmp_path / "m"), workshop.iris(light, 5, False, tmp_path / "m")
+    ink = workshop.IRIS_COLOR[0]
+    assert (len(opening), len(closing)) == (12, 12) and opening[5:] == light[5:] and closing[:7] == light[:7]
+    assert (pixels(opening[0]) == ink).all() and (pixels(closing[-1]) == ink).all()
+    assert pixels(opening[3])[18, 32] == 200 and pixels(opening[3])[0, 0] == ink
+    off_center = workshop.iris(light, 5, False, tmp_path / "l", (.1, .5))
+    assert pixels(off_center[-3])[18, 6] == 200 and pixels(off_center[-3])[18, 60] == ink
+
+
 def test_hung_blender_is_cut_early():
     import subprocess
     import sys
@@ -157,3 +241,22 @@ def test_editing_comments_does_not_expire_frames(tmp_path):
     assert workshop._code_only(p) == old
     p.write_text("def perform(S, t):\n    return 2\n")
     assert workshop._code_only(p) != old
+
+
+def test_module_files_are_case_sensitive(tmp_path, monkeypatch):
+    """macOS ignores case in file names: `import _scene5 as C5` must not make shot 15 depend on c5.py."""
+    monkeypatch.setattr(workshop, "SHOTS_DIR", tmp_path)
+    (tmp_path / "film").mkdir()
+    (tmp_path / "film/_scene5.py").write_text("X = 1\n")
+    (tmp_path / "film/c5.py").write_text("Y = 1\n")
+    (tmp_path / "film/c15.py").write_text("import _scene5 as C5\n")
+    names = {p.name for p in workshop.module_files(tmp_path / "film/c15.py")}
+    assert "_scene5.py" in names and not {"c5.py", "C5.py"} & names
+
+
+def test_grid_without_frames(tmp_path):
+    """A film of twelve scenes or fewer has no second sheet of large frames: no file, no crash."""
+    from storyforge.toon.reference_material import _contact_sheet
+
+    _contact_sheet([], 3, 640, tmp_path / "x.png")
+    assert not (tmp_path / "x.png").exists()

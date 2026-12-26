@@ -1,0 +1,109 @@
+{
+  "story_id": "deo-cay-giua-duong-clean",
+  "tale_slug": "deo-cay-giua-duong",
+  "style_key": "toon-journey",
+  "spot_color": "#4A4A7A",
+  "target_age_tier": "younger",
+  "characters": {
+    "bac-tho": {
+      "name_vi": "Bác thợ mộc",
+      "name_en": "The carpenter",
+      "gender": "male",
+      "age": "adult",
+      "personality": [
+        "cheerful",
+        "gentle"
+      ],
+      "look": "a middle-aged carpenter, sturdy build, brown shirt with rolled sleeves, a scarf over the shoulder, wood shavings on his shirt"
+    },
+    "khach-1": {
+      "name_vi": "Bác nông dân",
+      "name_en": "The farmer",
+      "gender": "male",
+      "age": "elder",
+      "personality": [
+        "grumpy"
+      ],
+      "look": "a tall thin farmer, conical leaf hat, thin moustache, trousers rolled up at the cuffs"
+    }
+  },
+  "scenes": [
+    {
+      "idx": 1,
+      "chars": [
+        "bac-tho",
+        "khach-1"
+      ],
+      "show": "Bác thợ mộc ngồi ven đường, bên đống gỗ, chuốt một cái cày cỡ vừa. Đồ nghề để thấp, không có trẻ con đứng gần.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "vi": "Bác thợ mộc ngồi ven đường đẽo cày, ai đi qua cũng góp ý.",
+          "en": "A carpenter carved ploughs by the road, and every passer-by gave advice.",
+          "emotion": "neutral"
+        },
+        {
+          "speaker": "khach-1",
+          "vi": "Cày này nhỏ quá, làm to lên bác ơi.",
+          "en": "That plough is too small, make it bigger.",
+          "emotion": "neutral"
+        },
+        {
+          "speaker": "bac-tho",
+          "vi": "Ừ, để tôi làm to lên.",
+          "en": "All right, I'll make it bigger.",
+          "emotion": "happy"
+        }
+      ]
+    },
+    {
+      "idx": 2,
+      "chars": [
+        "bac-tho"
+      ],
+      "show": "Cái cày to dần rồi nhỏ dần, đống gỗ vơi đi. Cuối cùng là một cái cày khổng lồ đứng một mình bên đường vắng.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "vi": "Ai nói gì bác cũng nghe theo ngay, cho tới khi hết sạch gỗ.",
+          "en": "He followed every word at once, until the wood ran out.",
+          "emotion": "neutral"
+        },
+        {
+          "speaker": "narrator",
+          "vi": "Cái cày khổng lồ chẳng ai mua, vì trâu không kéo nổi.",
+          "en": "Nobody bought the giant plough, because no buffalo could pull it.",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    {
+      "idx": 3,
+      "chars": [
+        "bac-tho",
+        "khach-1"
+      ],
+      "show": "Bác thợ ngồi nghĩ một lúc rồi mỉm cười, xẻ cái cày khổng lồ ra làm lại. Bác nông dân dắt trâu tới, nhận một cái cày vừa vặn, hai người cùng cười.",
+      "lines": [
+        {
+          "speaker": "bac-tho",
+          "vi": "Góp ý thì tôi nghe, nhưng tôi phải tự nghĩ nữa.",
+          "en": "I'll listen to advice, but I must think for myself too.",
+          "emotion": "happy"
+        },
+        {
+          "speaker": "narrator",
+          "vi": "Từ đó bác làm cày vừa sức trâu, ai mua cũng ưng.",
+          "en": "From then on his ploughs suited the buffaloes, and every buyer was pleased.",
+          "emotion": "happy"
+        },
+        {
+          "speaker": "narrator",
+          "vi": "Phỏng theo truyện cổ tích Việt Nam, kể lại cho thiếu nhi.",
+          "en": "Based on a Vietnamese folk tale, retold for children.",
+          "emotion": "neutral"
+        }
+      ]
+    }
+  ]
+}

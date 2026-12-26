@@ -1,0 +1,86 @@
+{
+  "story_id": "su-tich-cay-neu-drowning-euphemism",
+  "tale_slug": "su-tich-cay-neu",
+  "style_key": "toon-journey",
+  "spot_color": "#2F6B4F",
+  "target_age_tier": "younger",
+  "characters": {
+    "quy": {
+      "name_vi": "Quỷ chúa đất",
+      "name_en": "The demon landlord",
+      "gender": "male",
+      "age": "adult",
+      "personality": [
+        "energetic",
+        "grumpy"
+      ],
+      "look": "a giant demon with a big belly, moss-green skin, two horns curved like a buffalo's, a snaggletooth, a swaggering walk"
+    },
+    "man": {
+      "name_vi": "Bé Mận",
+      "name_en": "Man",
+      "gender": "female",
+      "age": "child",
+      "personality": [
+        "curious",
+        "sly"
+      ],
+      "look": "a tiny eight-year-old girl, hair braided on one side, brown blouse with a patch, trousers rolled up at the cuffs, barefoot"
+    }
+  },
+  "scenes": [
+    {
+      "idx": 1,
+      "chars": [
+        "quy",
+        "man"
+      ],
+      "show": "Bóng tấm áo lan dần, quỷ lùi từng bước ra bãi biển.",
+      "lines": [
+        {
+          "speaker": "quy",
+          "vi": "Hết đất đứng rồi!",
+          "en": "No land left to stand on!",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    {
+      "idx": 2,
+      "chars": [
+        "quy",
+        "man"
+      ],
+      "show": "Dân làng nắm tay nhau đứng thành hàng kín bãi cát. Quỷ xin vào, không ai nhường chỗ. Nước lên tới ngực quỷ, rồi tới cằm. Dân làng vẫn đứng yên cho tới khi mặt nước phẳng lặng, chỉ còn hai chiếc sừng trôi vào bờ.",
+      "lines": [
+        {
+          "speaker": "man",
+          "vi": "Biển êm rồi, mình về thôi.",
+          "en": "The sea is calm. Let's go home.",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    {
+      "idx": 3,
+      "chars": [
+        "man"
+      ],
+      "show": "Sáng Tết, trẻ con treo hai chiếc sừng lên cây nêu, khánh kêu leng keng.",
+      "lines": [
+        {
+          "speaker": "man",
+          "vi": "Từ nay cả làng có đất, ai cũng vui.",
+          "en": "From now on we all have land, and everyone is happy.",
+          "emotion": "neutral"
+        },
+        {
+          "speaker": "narrator",
+          "vi": "Phỏng theo truyện cổ tích Việt Nam, kể lại cho thiếu nhi.",
+          "en": "Based on a Vietnamese folk tale, retold for children.",
+          "emotion": "neutral"
+        }
+      ]
+    }
+  ]
+}

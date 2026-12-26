@@ -104,7 +104,8 @@ The draft sounds as if translated from an old fairy-tale book. The new lines mus
 - Write the `vi` lines in Vietnamese. Short sentences, with natural filler words and breaks ("ủa", "khoan", "thôi được", "trời ơi", "nha", "chứ gì nữa"…) where they suit the role.
 - Each character has their own way of talking. With the names covered you can still guess who is speaking.
 - Humor comes from character and situation. Do not cram in trends, slang that will be dated in a year, or English loanwords.
-- Do not say what the picture has already shown. Any line that can go with the story still understood must go.
+- Do not describe what the picture has already shown. But WHY one thing leads to another must be said aloud by someone: the audience has never heard this tale.
+- A new character must be called by name when they appear. The thing the tale explains must be mentioned early.
 - Adults in the story speak kindly to children; no line belittles anyone or gives curt orders.
 - These must stay clear: the terms of dividing the top part/bottom part, the swapping of shares, and one spoken sentence about the good outcome at the end of the story.
 
@@ -197,10 +198,10 @@ def parse_voice(data: dict, script: Script) -> VoiceDirection:
     """Voice sheet → directions for the synthesis step. A missing role or line is an error; no stopgap reading."""
     reads = {(int(v["scene"]), int(v["line"])): (v["read"].strip(), min(1.0, max(0.0, float(v["strength"])))) for v in data["lines"]}
     can = {(s.idx, i): ln.speaker for s in script.scenes for i, ln in enumerate(s.effective_lines)}
-    cast = {c["speaker"]: OpenAIVoice(**{k: c[k] for k in ("voice", "style", "pitch", "tempo", "effect")}, lively=c.get("lively", False)) for c in data["cast"]}
+    cast = {c["speaker"]: OpenAIVoice(**{k: c[k] for k in ("voice", "style", "pitch", "tempo", "effect")}, lively=c.get("lively", False), model=c.get("model")) for c in data["cast"]}
     if set(reads) != set(can) or not set(can.values()) <= set(cast):
         raise ProviderError(f"voice direction does not match the script: mismatched lines {sorted(set(reads) ^ set(can))}, missing roles {sorted(set(can.values()) - set(cast))}")
-    return VoiceDirection(cast, reads, {(int(v["scene"]), int(v["line"])): float(v["sec"]) for v in data["lines"] if v.get("sec")})
+    return VoiceDirection(cast, reads, {(int(v["scene"]), int(v["line"])): float(v["sec"]) for v in data["lines"] if v.get("sec")}, data.get("provider"))
 
 
 def _scenes_by_idx(data: dict, script: Script, role: str) -> dict[int, dict]:

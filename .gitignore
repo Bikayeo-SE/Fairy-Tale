@@ -44,6 +44,7 @@ out/studio/**/*.jpg
 /examples/*
 !/examples/README.md
 /out/studio/
+/config/crew-notebook.json
 /assets/voice/
 /scripts/shots/
 # phim_ film, tieng_ sound, vai_ role, thu_ trial, to_ban_do_ map colouring: prefixes of those private files

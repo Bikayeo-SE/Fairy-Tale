@@ -50,3 +50,11 @@ character_sheets:
     pointed ears, spines on the back, black claws, arrow-tipped tail
   bac-nong-dan: >
     a tall thin farmer, thick silver moustache, conical leaf hat, brown bà ba blouse, dark trousers rolled up at the cuffs
+
+# The plot a first-time viewer must be able to tell back (D-084)
+spine:
+  - {id: meets-devil, what: "The farmer meets a devil guarding a chest of gold in his field", because: "the devil sits on the treasure and will only trade the gold for crops"}
+  - {id: first-bargain, what: "They agree to split the harvest, and the devil takes the part above the ground", because: "the devil thinks the top is the good part"}
+  - {id: first-harvest, what: "The devil gets only leaves", because: "the farmer planted roots, and the part you can eat is under the ground"}
+  - {id: second-harvest, what: "The devil demands the part below the ground instead and gets only roots he cannot eat", because: "this time the farmer planted rice, and the part you can eat is on top"}
+  - {id: sharing, what: "They farm together and eat together", because: "the farmer offers the devil porridge cooked from both parts, and the devil finds sharing tastier than grabbing"}

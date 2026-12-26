@@ -41,7 +41,7 @@ def perform(S, t):
 
 ## Running
 
-First record the film being built in `examples/storyboards/workshop.json` (template in `examples/README.md`). `examples/` and `scripts/shots/` exist only locally, not in git (D-081).
+First record the film being built in `examples/storyboards/workshop.json` (template in `examples/README.md`). Give every film its own `dir`: shot code then lives in `scripts/shots/<dir>/` and output in `out/workshop/<dir>/`, so two films can both have a `c1`. `examples/` and `scripts/shots/` exist only locally, not in git (D-081).
 
 `python -m storyforge.toon.workshop c15 --inspect 9` produces a contact sheet at `out/workshop/c15/inspect.png`; `--at 0.4,0.9` for exact seconds; `--clip` produces
 an mp4 with sound; `--clip --full` is 1920×1080; `--file x.py` to try a sample. Frames the GPU shades wrong are detected with a small comparison copy and rendered again.
@@ -54,6 +54,12 @@ Changing code makes old frames expire. Each run uses at most 4 Blenders; the mac
 
 `examples/storyboards/<film>-timing.json`: `{"": 1.15, "c61": 1.08}` is the speed-up factor for the whole film and per shot (D-079). Code in `scripts/shots/`, the `-marks.json` files
 and every table in `scripts/tieng_<film>.py` are written in **acting-time seconds**; `shot_table()`, `--at`, subtitles and output files count in **on-screen seconds**. Changing a factor expires the frames.
+
+## Transitions
+
+`dissolves` in `examples/storyboards/workshop.json` lists `[previous, next, frames, kind]`; joins that are not listed are hard cuts. None of them changes the length of the film.
+Kinds: `head` (the next shot fades in over the frozen last frame), `tail` (the previous shot fades into the next shot's first frame), `wipe` (soft wipe, left to right),
+`iris` (iris closing one shot and opening the next; `""` instead of a shot id means the start or the end of the film; an optional fifth item `[x, y]` moves the centre, `[0.5, 0.5]` is the middle). The covered frames still play: keep them clear of important action.
 
 ## Pitfalls when assembling the whole film
 

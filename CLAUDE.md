@@ -122,6 +122,9 @@ Do not reorder. G0 sits before every paid call on purpose: blocking at the scrip
 - **The OpenAI voice reads by dialogue turn and is then cut into sentences** (D-073); short sentences read on their own come out with wrong words. Changing the voice changes durations: the whole film must be redrawn and G1 re-run.
 - **2D film characters are now ink-outlined 3D** (D-075, `toon/solids3d.py`). The GPU occasionally paints one frame wrong: do not skip the cross-check step, and scan the whole frame sequence rather than only inspecting a sparse grid.
 - **3D workshop: every frame is a pure function of `t`, one render run at a time.** Parts shared by several shots must be named `scripts/shots/_*.py`, otherwise changing the code does not expire the old frames.
+- **Whoever plays the stranger or the test audience must know nothing about the tale** (D-084): hand over only `request.json`, never the script, the plot or a hint. An audience that has read the script always says it understood.
+- **The crew's listener (`direct/ear.py`, D-085) must be told nothing** about words or characters, and hears short pieces: told "this is a demon",
+  Gemini praised a voice that had been ruined on purpose; given the whole film, it skipped 40 seconds. It calls a paid API on every new cut.
 - **Do not commit scripts.** The repo contains tooling only (D-081): `examples/`, `out/studio/`, `scripts/shots/`, `scripts/phim_*.py` are outside git, never `git add -f` them.
   Tests use the samples in `tests/`, they do not rely on `examples/`. Those files have no copy in git: do not delete them, do not `git clean -x`.
 - **Videos are built horizontal 16:9 only**, no more vertical versions unless requested.
@@ -135,11 +138,12 @@ python -m storyforge.direct.genre choose <tale_slug>      # genre suited to the 
 python -m storyforge.direct.studio write <draft> <out>    # screenwriter; `direct <script> <out> <storyboard>` is the director (D-072)
 python scripts/phim_<film>.py [--frames 0-500/25]          # 2D film, a local per-film script: draw, G1, assemble; --frames draws only a few frames to inspect
 python -m storyforge.direct.studio voice <script> <storyboards/…-voice.json> [voice test.txt]   # director picks voices, directs each turn (D-074)
-python -m storyforge.direct.crew run <script>             # three-stage film crew (D-077, docs/11-CREW.md); `approve` ONLY when the user says it is approved
+python -m storyforge.direct.crew run <script>             # film crew (D-077, D-084, docs/11-CREW.md); the crew signs plot, draft, look itself; the user watches the finished film and comments (D-086); `approve … publish` ONLY when the user says so
+python -m storyforge.direct.crew feedback <script> <role|all> --by "<name>" --note "…"   # keep what the user said about a film; every later film shows it to that role
 python -m storyforge.toon.workshop c15 --inspect 9           # 3D workshop: render one whole shot in Blender (D-078, docs/12-WORKSHOP-3D.md); `--clip --full`, `--section c7,c15` concatenate + G1
 ruff check storyforge/
 pytest tests/
-python -m storyforge.comply.regression      # 32-script regression suite, run after every model change
+python -m storyforge.comply.regression      # 35-script regression suite, run after every model change
 python scripts/render_one.py <script.json> --format vertical,horizontal   # output in out/renders/<slug>/<chapter>/
 python scripts/render_one.py tests/fixtures/gems-script.json --stub-images --stub-voice --skip-gates --out out/renders/gems-test/gems-vi.mp4 --work-dir out/renders/gems-test/work   # gems-cutout stub, with animation
 python -m storyforge.comply.watcher         # policy watching; --baseline the first time
@@ -152,7 +156,7 @@ python scripts/measure_stride.py <archetype>   # measure stride_m of a 3D mesh, 
 
 ## When adding a new tale
 
-1. Add `config/tales/<slug>.yaml` with `forbidden_beats`, the corresponding `replacement` and `traits` for genre selection.
+1. Add `config/tales/<slug>.yaml` with `forbidden_beats`, the corresponding `replacement`, `traits` for genre selection, `spine` (the plot as `what` + `because`, D-084) and `key_terms`.
 2. Add at least one case to the regression suite in `tests/regression/`.
 3. Assign a `spot_color` not used in the 6 most recent tales — see `config/style.yaml`.
 4. Set `characters.<id>.body` for animals/birds and for characters in ankle-length skirts (`humanoid_robe`;
