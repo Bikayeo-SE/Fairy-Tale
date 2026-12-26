@@ -244,7 +244,7 @@ def run_through(script_file: Path, out: Path, create_film: Callable[[dict, objec
         from storyforge.toon import reference_material
         angle = script_file.parents[1] / "out/studio" / script_file.stem
         nc = angle / "notes.txt"
-        print(reference_material.work_on(film, script, out, angle / "reference", nc.read_text(encoding="utf-8").strip() if nc.exists() else ""), "material files")
+        print(reference_material.work_on(film, script, out, angle / "reference", nc.read_text(encoding="utf-8").strip() if nc.exists() else "", film_file=max(out.glob("*.mp4"), key=lambda p: p.stat().st_mtime, default=None)), "material files")
         return 0
     solids3d.STORE_DIR = out / "work/characters"
     if a.frames:

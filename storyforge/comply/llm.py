@@ -46,7 +46,7 @@ class GeminiLLM:
         types = self._genai.types
         contents: list = [prompt]
         for p in images:
-            contents.append(types.Part.from_bytes(data=p.read_bytes(), mime_type="image/png"))
+            contents.append(types.Part.from_bytes(data=p.read_bytes(), mime_type={".mp3": "audio/mp3", ".wav": "audio/wav"}.get(p.suffix, "image/png")))
 
         @api_retry(attempts=4, max_wait_s=20)
         def _go():

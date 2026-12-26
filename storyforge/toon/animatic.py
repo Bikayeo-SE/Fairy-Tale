@@ -13,6 +13,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import numpy as np
+from PIL import Image
 
 from storyforge.core.config import ROOT
 from storyforge.core.media import probe_duration, run_ffmpeg
@@ -112,6 +113,14 @@ def work_on(script: Script, board: list[dict], folder: Path, goal: Path, video: 
     page_frames.capture_frames(ds, goal / "frames", worker_count=4)
     for n in range(0, len(ds), 28):
         reference_material._contact_sheet([(f"{board[i]['id']} | scene {board[i]['scene']} | {shot[i][0]:.1f}s", goal / f"frames/{i:05d}.jpg") for i in range(n, min(n + 28, len(ds)))], 4, 480, goal / f"all-drafts-{n // 28 + 1}.png")
+    # `closed-*`: the same sketches without the shot notes, for whoever must judge the film knowing nothing about it
+    (goal / "closed").mkdir()
+    for i in range(len(ds)):
+        with Image.open(goal / f"frames/{i:05d}.jpg") as im:
+            w, h = im.size
+            im.crop(tuple(round(v) for v in (w * .125, h * 140 / 1080, w * .875, h * 950 / 1080))).save(goal / f"closed/{i:05d}.jpg")
+    for n in range(0, len(ds), 28):
+        reference_material._contact_sheet([(f"{shot[i][0]:.1f}s", goal / f"closed/{i:05d}.jpg") for i in range(n, min(n + 28, len(ds)))], 4, 480, goal / f"closed-drafts-{n // 28 + 1}.png")
     pot = "\n".join(f"scene {x['scene']}, shot {x['id']}, {t:.1f}s, {d:.1f}s long: {x['action']}" for x, (t, d) in zip(board, shot))
     lt = "\n".join(f"{a:.1f}–{b:.1f}s · {role}: {caption}" for a, b, caption, role, _ in lines)
     (goal / "all-drafts.txt").write_text(f"Draft, {length:.0f} seconds long, {len(board)} shots, sketched, one still picture per shot.\n\nSHOTS:\n{pot}\n\nLINES BY SECOND:\n{lt}\n", encoding="utf-8")

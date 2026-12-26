@@ -945,6 +945,7 @@ class SayCfg(StrictModel):
 
 class OpenAIVoice(StrictModel):
     voice: str
+    model: str | None = None  # this role reads with another model than the provider block (D-083)
     style: str  # acting direction: age, voice quality, personality
     pitch: float = Field(default=0.0, ge=-6, le=6)  # semitones, fine adjustment after synthesis
     tempo: float = Field(default=1.0, ge=0.8, le=1.2)
@@ -953,12 +954,14 @@ class OpenAIVoice(StrictModel):
 
 
 class OpenAITTSCfg(StrictModel):
-    """OpenAI voices with acting directions (D-073). `characters` by character id; undeclared roles use `default`."""
+    """Voices with acting directions: OpenAI (D-073), Gemini (D-083) or ElevenLabs (D-087). `characters` by character id; undeclared roles use `default`."""
 
     model: str
     check_model: str | None = None  # transcribes back to reject takes with wrong words; None = skip
     takes: int = Field(default=3, ge=1, le=12)
     min_match: float = Field(default=0.85, ge=0, le=1)
+    readings_per_minute: int | None = Field(default=None, ge=1)  # the provider's own cap on readings, separate from transcriptions
+    reject_heard: list[str] = []  # a take heard as one of these loses, unless the approved line says it
     default: OpenAIVoice
     characters: dict[str, OpenAIVoice] = {}
     emotion: dict[str, str] = {}
@@ -966,9 +969,11 @@ class OpenAITTSCfg(StrictModel):
 
 class VoiceConfig(StrictModel):
     version: int
-    provider: Literal["google_chirp3_hd", "macos_say", "openai_tts"]
+    provider: Literal["google_chirp3_hd", "macos_say", "openai_tts", "gemini_tts", "elevenlabs_tts"]
     say: SayCfg | None = None
     openai: OpenAITTSCfg | None = None
+    gemini: OpenAITTSCfg | None = None
+    elevenlabs: OpenAITTSCfg | None = None
     narrator: dict[str, VoiceSpec]  # lang → narrator voice, fixed from start to finish
     cast_pool: dict[str, list[PoolVoice]] = {}  # lang → voices for characters
     casting: CastingCfg
@@ -976,6 +981,14 @@ class VoiceConfig(StrictModel):
     limits: VoiceLimits
     pauses: PauseCfg
     stub: VoiceStubCfg
+
+    @property
+    def directed(self) -> OpenAITTSCfg:
+        """The block of the active provider that takes acting directions."""
+        block = {"gemini_tts": self.gemini, "elevenlabs_tts": self.elevenlabs}.get(self.provider, self.openai)
+        if block is None:
+            raise ConfigError(f"voice.yaml: provider {self.provider} needs its own block")
+        return block
 
     def voice(self, lang: str) -> VoiceSpec:
         """Narrator voice."""
@@ -1010,6 +1023,14 @@ class RegressionCase(StrictModel):
     note: str | None = None
 
 
+class PlotPoint(StrictModel):
+    """One link of the tale's plot as folk tellers tell it. `because` is the reason the audience must be able to repeat."""
+
+    id: str
+    what: str
+    because: str
+
+
 class TaleConfig(StrictModel):
     slug: str
     title_vi: str
@@ -1031,6 +1052,8 @@ class TaleConfig(StrictModel):
     # Background music mood overriding mood_by_tier in music.yaml (D-027); empty = by tier
     music_mood: str | None = None
     traits: list[str] = []  # tale traits used to choose the animation genre (genres.yaml)
+    spine: list[PlotPoint] = []  # the plot, in order; the film crew refuses to start without it (D-084)
+    key_terms: list[str] = []  # words the film must say out loud early, such as the thing the tale explains
 
     def sheet_description(self, char: str) -> str:
         if char not in self.character_sheets:
@@ -1287,6 +1310,7 @@ class Settings(BaseModel):
     gemini_backend: str = "auto"  # auto | vertex | developer (D-029)
     gcp_project_id: str | None = None
     openai_api_key: str | None = None
+    elevenlabs_api_key: str | None = None
     azure_content_safety_endpoint: str | None = None
     azure_content_safety_key: str | None = None
     yt_client_id: str | None = None

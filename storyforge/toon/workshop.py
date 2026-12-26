@@ -40,18 +40,30 @@ FPS = 24
 BL = Path(__file__).with_name("bl")
 SHOTS_DIR = ROOT / "scripts/shots"
 OUTPUT_DIR = ROOT / "out/workshop"
-FILM_CONFIG = ROOT / "examples/storyboards/workshop.json"  # {"script": "examples/<film>.json", "dissolves": [["c1", "c2", 12, "head"]]}; local only (D-081)
+FILM_CONFIG = ROOT / "examples/storyboards/workshop.json"  # {"script": "examples/<film>.json", "dir": "<film>", "dissolves": [["c1", "c2", 12, "head"]]}; local only (D-081)
 MAX_DEVIATION = 34.0
 FRAMES_PER_TURN = 40  # max frames per hold of the machine
+GPU_RESET_DIR = Path("/Library/Logs/DiagnosticReports")  # macOS writes one *.gpuRestart report here per GPU reset
 
 
 def current_film() -> tuple[Path, dict]:
     """(script, dissolves) of the film being built. A dissolve does not change length: "head" fades the next shot in over the previous shot's frozen last frame,
-    "tail" dissolves the previous shot into the next shot's first frame, so the next shot starts fully lit. Undeclared joins are hard cuts."""
+    "tail" dissolves the previous shot into the next shot's first frame, so the next shot starts fully lit. Undeclared joins are hard cuts.
+    "wipe" slides the next shot in from left to right; "iris" is a circle closing the first shot and opening the second, with "" for the start or end of the film;
+    an optional fifth item [x, y] puts the centre of the circle there, as fractions of the picture."""
     if not FILM_CONFIG.exists():
         raise ConfigError(f'no film selected: create {FILM_CONFIG.relative_to(ROOT)} with {{"script": "examples/<film>.json"}}, see examples/README.md')
     d = json.loads(FILM_CONFIG.read_text(encoding="utf-8"))
-    return ROOT / d["script"], {(a, b): (k, kind) for a, b, k, kind in d.get("dissolves", [])}
+    return ROOT / d["script"], {(a, b): (k, kind, *center) for a, b, k, kind, *center in d.get("dissolves", [])}
+
+
+def film_dirs() -> tuple[Path, Path]:
+    """(shot code, output) of the film being built. Shot ids repeat across films, so `dir` in workshop.json gives each film its own
+    `scripts/shots/<dir>/` and `out/workshop/<dir>/`; without it the film uses the two roots. The GPU queue in `OUTPUT_DIR` stays shared."""
+    d = (json.loads(FILM_CONFIG.read_text(encoding="utf-8")) if FILM_CONFIG.exists() else {}).get("dir", "")
+    if d and not re.fullmatch(r"[a-z0-9][a-z0-9-]*", d):
+        raise ConfigError(f"{FILM_CONFIG.name}: `dir` must be a plain folder name, got {d!r}")
+    return SHOTS_DIR / d, OUTPUT_DIR / d
 
 
 def shot_table(script_file: Path | None = None) -> tuple[list[dict], object, Path]:
@@ -78,14 +90,17 @@ def shot_table(script_file: Path | None = None) -> tuple[list[dict], object, Pat
         for a, z, caption, shoulder, wav in lines:
             if t - 1e-6 <= a < t + d - 1e-6:
                 m = wav.with_suffix(".mouth.json") if wav else None
-                ellipsoid.append({"a": (a - t) / k, "b": (z - t) / k, "caption": caption, "shoulder": shoulder, "wav": str(wav) if wav else "", "vis": json.loads(m.read_text())["items"] if m and m.exists() else []})
-        out.append({"id": x["id"], "scene": x["scene"], "length": max(d, x["sec"]) / k, "timing": k, "job": x["action"], "lines": ellipsoid})
+                # rounded: a sum of floats differs by 1e-15 when an EARLIER shot changes length, and that alone expired finished frames
+                ellipsoid.append({"a": round((a - t) / k, 4), "b": round((z - t) / k, 4), "caption": caption, "shoulder": shoulder, "wav": str(wav) if wav else "", "vis": json.loads(m.read_text())["items"] if m and m.exists() else []})
+        out.append({"id": x["id"], "scene": x["scene"], "length": round(max(d, x["sec"]) / k, 4), "timing": k, "job": x["action"], "lines": ellipsoid})
     return out, s, voice_dir
 
 
 def module_files(file: Path) -> list[Path]:
     """The files in `bl/` and `scripts/shots/` this shot loads, including transitively. Editing scene 9's background does not expire scene 2's frames."""
     seen_value, waiting = {}, [file, BL / "run_shot.py"]
+    # exact names only: macOS ignores case, so `import _scene5 as C5` matched c5.py and editing shot 5 deleted shot 15's frames mid-render
+    present = {d: {q.name for q in d.glob("*.py")} for d in {BL, file.parent, SHOTS_DIR}}
     while waiting:
         p = waiting.pop()
         if p in seen_value:
@@ -93,7 +108,7 @@ def module_files(file: Path) -> list[Path]:
         seen_value[p] = p.read_bytes()
         for closed in re.findall(r"^[ \t]*(?:from|import)[ \t]+([^#\n]+)", seen_value[p].decode(), re.MULTILINE):
             for item_name in re.findall(r"\w+", closed):
-                waiting += [q for q in (BL / f"{item_name}.py", SHOTS_DIR / f"{item_name}.py") if q.exists()]
+                waiting += [BL / f"{item_name}.py"] * (f"{item_name}.py" in present[BL]) + [d / f"{item_name}.py" for d in (file.parent, SHOTS_DIR) if f"{item_name}.py" in present[d]][:1]
     return sorted(seen_value)
 
 
@@ -151,6 +166,15 @@ def _gpu_turn(frame: int = 1, machine_dir: Path | None = None):
         draw.unlink(missing_ok=True)
 
 
+def blender_count(wanted: int, minutes: float = 15.0) -> int:
+    """How many Blender processes may run now. Starting new ones on a GPU that keeps resetting takes the whole desktop down (2026-12-25: 19 resets
+    in 9 minutes, then a forced power-off), so one recent reset means one process at a time and two mean stop."""
+    resets = sum(time.time() - p.stat().st_mtime < minutes * 60 for p in GPU_RESET_DIR.glob("*.gpuRestart")) if GPU_RESET_DIR.is_dir() else 0
+    if resets >= 2:
+        raise RuntimeError(f"the GPU was reset {resets} times in the last {minutes:.0f} minutes: rendering stopped to protect the machine; do not retry, report it")
+    return 1 if resets else wanted
+
+
 def wait_until_done(r: subprocess.Popen, tally, startup_timeout: float = 75.0, standstill: float = 30.0) -> bool:
     """Wait for a render process. Blender often hangs hard on the GPU (CPU drops to 0, no frames): if no new frame appears for too long, kill it and return False."""
     found, moment, waiting = tally(), time.monotonic(), startup_timeout
@@ -177,11 +201,12 @@ def performance_job(x: dict) -> dict:
 
 def full_quality_job(x: dict) -> dict:
     """The full-quality job exactly as `construct` hashes it, to tell whether frames on disk still match the code."""
-    file = SHOTS_DIR / f"{x['id']}.py"
-    return performance_job(x) | {"file": str(file.resolve()), "out": str(OUTPUT_DIR / x["id"] / "frames-1080"), "width": 1920, "height": 1080, "trial": False}
+    shots_dir, out_dir = film_dirs()
+    file = shots_dir / f"{x['id']}.py"
+    return performance_job(x) | {"file": str(file.resolve()), "out": str(out_dir / x["id"] / "frames-1080"), "width": 1920, "height": 1080, "trial": False}
 
 
-def construct(file: Path, job: dict, frame: list[int], out: Path, width: int = 1920, height: int = 1080, worker_count: int = 4) -> int:
+def construct(file: Path, job: dict, frame: list[int], out: Path, width: int = 1920, height: int = 1080, worker_count: int = 2) -> int:
     """Render missing frames; a change in code or lines expires all old frames. Frames the GPU paints wrong are re-rendered; more than six passes is an error."""
     from storyforge.stage.render import find_blender
     from storyforge.toon.solids3d import deviation
@@ -227,9 +252,10 @@ def construct(file: Path, job: dict, frame: list[int], out: Path, width: int = 1
             return fresh
         for d in range(0, len(missing_items), FRAMES_PER_TURN):  # a whole shot is split into batches, yielding between them to whoever only needs a few frames
             batch = missing_items[d : d + FRAMES_PER_TURN]
-            n = min(worker_count if job["trial"] else 3, math.ceil(len(batch) / 3))  # full quality: four processes overflow 4 GB VRAM, measured 68 frames/min versus 108 with three
-            with _gpu_turn(len(missing_items)), ThreadPoolExecutor(n) as ex:
-                list(ex.map(run_through, [batch[k::n] for k in range(n)]))
+            with _gpu_turn(len(missing_items)):
+                n = min(blender_count(worker_count), math.ceil(len(batch) / 3))  # more than two processes fill the 4 GB of VRAM and hang the GPU
+                with ThreadPoolExecutor(n) as ex:
+                    list(ex.map(run_through, [batch[k::n] for k in range(n)]))
         with ThreadPoolExecutor(8) as ex:
             missing_items = [i for i, h in zip(missing_items, ex.map(is_broken, missing_items)) if h]
     if missing_items:
@@ -237,19 +263,26 @@ def construct(file: Path, job: dict, frame: list[int], out: Path, width: int = 1
     return fresh
 
 
-def odd_frames(out: Path, n: int, o: int = 24, threshold: float = 14.0) -> list[int]:
-    """Frames where a cell differs sharply from BOTH neighbors while the neighbors match: the GPU painted both the image and its reference wrong.
+def odd_frames(out: Path, n: int, o: int = 24, threshold: float = 14.0, longest: int = 3) -> list[int]:
+    """Runs of 1 to `longest` frames where a cell differs sharply from the frames BOTH before and after the run while those two match: the GPU painted
+    both the image and its reference wrong. A run longer than one frame must spoil a large part of the frame. Alpha counts as a channel, because a frame can lose only its transparency.
 
-    Frames are interleaved across processes, so when one process breaks, the neighboring frames are still fine."""
+    Frames are interleaved across processes, so when one process breaks, the neighboring frames are usually still fine."""
     def make_small(i):
         with Image.open(out / f"{i:05d}.png") as im:
-            return np.asarray(im.convert("RGB").resize((o * 2, o * 9 // 8), Image.BOX), dtype=float)
+            return np.asarray(im.convert("RGBA").resize((o * 2, o * 9 // 8), Image.BOX), dtype=float)
 
     with ThreadPoolExecutor(8) as ex:
         x = np.stack(list(ex.map(make_small, range(n))))
-    a, b, c = x[:-2], x[1:-1], x[2:]
-    deviation = np.minimum(np.abs(b - a).max(-1), np.abs(b - c).max(-1)) - np.abs(a - c).max(-1)
-    return [int(i) + 1 for i in np.flatnonzero(deviation.max((1, 2)) > threshold)]
+    odd = set()
+    for k in range(1, min(longest, n - 2) + 1):
+        a, c = x[: -k - 1], x[k + 1 :]
+        still = np.abs(a - c).max(-1)
+        deviation = np.min([np.minimum(np.abs(b - a).max(-1), np.abs(b - c).max(-1)) for b in (x[m : m + len(a)] for m in range(1, k + 1))], axis=0) - still
+        spoiled = (deviation > threshold).mean((1, 2)) > (0 if k == 1 else .12)  # a limb swinging out and back also fills a run; a broken run spoils the whole frame
+        for i in np.flatnonzero(spoiled):
+            odd.update(range(int(i) + 1, int(i) + 1 + k))
+    return sorted(odd)
 
 
 def build_clip(file: Path, job: dict, n: int, out: Path, width: int, height: int) -> int:
@@ -275,7 +308,7 @@ def build_clip(file: Path, job: dict, n: int, out: Path, width: int, height: int
 
 def _thumbnail(p: Path):
     with Image.open(p) as im:
-        return np.asarray(im.convert("RGB").resize((96, 54), Image.BOX), dtype=float)
+        return np.asarray(im.convert("RGBA").resize((96, 54), Image.BOX), dtype=float)
 
 
 def _inspected(out: Path) -> set[str]:
@@ -314,7 +347,7 @@ def assemble_segment(shots: list[dict], goal: Path) -> Path:
     ass = goal.with_suffix(".ass")
     ass.write_text(subtitle_text(lines, t), encoding="utf-8")
     n = len(shots)
-    run_ffmpeg(["-y", *(a for x in shots for a in ("-i", str(OUTPUT_DIR / x["id"] / f"{x['id']}.mp4"))), "-filter_complex",
+    run_ffmpeg(["-y", *(a for x in shots for a in ("-i", str(film_dirs()[1] / x["id"] / f"{x['id']}.mp4"))), "-filter_complex",
                 "".join(f"[{k}:v][{k}:a]" for k in range(n)) + f"concat=n={n}:v=1:a=1[v0][a0];[v0]subtitles={ass}:fontsdir={ROOT / 'assets/fonts'}[v];[a0]loudnorm=I=-16:TP=-1.5:LRA=11,aresample=44100[a]",
                 "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "17", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(goal)])
     return goal
@@ -332,22 +365,68 @@ def dissolve(fore: list[Path], beyond: list[Path], k: int, kind: str, out: Path)
     return (fore, fresh + beyond[k:]) if kind == "head" else (fore[:-k] + fresh, beyond)
 
 
+IRIS_COLOR = (43, 29, 26)  # ink brown behind the iris
+
+
+def wipe(before: Path, after: list[Path], k: int, out: Path) -> list[Path]:
+    """Soft wipe from left to right: the first `k` frames of the next shot slide in over the frozen last frame."""
+    out.mkdir(parents=True, exist_ok=True)
+    fresh = []
+    with Image.open(before) as im:
+        frozen = im.convert("RGB")
+    for i, p in enumerate(after[:k]):
+        u, soft = (i + 1) / (k + 1), .06
+        u = u * u * (3 - 2 * u) * (1 + soft)
+        x = np.linspace(0, 1, frozen.width)
+        m = Image.fromarray(np.tile((np.clip((u - x) / soft, 0, 1) * 255).astype(np.uint8), (frozen.height, 1)))
+        with Image.open(p) as im:
+            fresh.append(out / f"{i:03d}.png")
+            Image.composite(im.convert("RGB"), frozen, m).convert(im.mode).save(fresh[-1], compress_level=1)
+    return fresh + after[k:]
+
+
+def iris(ds: list[Path], k: int, opening: bool, out: Path, center: tuple[float, float] = (.5, .5)) -> list[Path]:
+    """Iris: opens on the first `k` frames (`opening`) or closes on the last `k`, fully dark on the outer frame.
+    `center`: centre of the circle as fractions of the picture."""
+    out.mkdir(parents=True, exist_ok=True)
+    fresh = []
+    for i, p in enumerate(ds[:k] if opening else ds[-k:]):
+        u = (i if opening else k - 1 - i) / k
+        with Image.open(p) as im:
+            w, h = im.size
+            y, x = np.ogrid[:h, :w]
+            cx, cy = center[0] * w, center[1] * h
+            r = math.hypot(max(cx, w - cx), max(cy, h - cy)) * u ** 1.5
+            m = Image.fromarray((np.clip(r - np.hypot(x - cx, y - cy), 0, 1) * 255).astype(np.uint8))
+            fresh.append(out / f"{'open' if opening else 'close'}{i:03d}.png")
+            Image.composite(im.convert("RGB"), Image.new("RGB", (w, h), IRIS_COLOR), m).convert(im.mode).save(fresh[-1], compress_level=1)
+    return fresh + ds[k:] if opening else ds[:-k] + fresh
+
+
 def assemble_film(shots: list[dict], sound_fx: Path, goal: Path) -> Path:
     """Whole film: straight from 1080 frames (no double compression), subtitles from approved lines, audio already mixed so no more loudness adjustment."""
     from storyforge.toon.assemble_media import subtitle_text
 
     t, lines, frames_by_shot = 0, [], {}
     for x in shots:
-        n, out = round(x["length"] * FPS), OUTPUT_DIR / x["id"] / "frames-1080"
+        n, out = round(x["length"] * FPS), film_dirs()[1] / x["id"] / "frames-1080"
         missing_items = [i for i in range(n) if not (out / f"{i:05d}.png").exists()]
-        if missing_items or (out / "head").read_text() != _code_stamp(SHOTS_DIR / f"{x['id']}.py", full_quality_job(x)):
+        if missing_items or (out / "head").read_text() != _code_stamp(film_dirs()[0] / f"{x['id']}.py", full_quality_job(x)):
             raise RuntimeError(f"{x['id']}: {len(missing_items)} frames missing or frames older than the code, rebuild with --clip --full")
         lines += [(t / FPS + c["a"], t / FPS + c["b"], c["caption"], c["shoulder"], None) for c in x["lines"]]
         frames_by_shot[x["id"]] = [out / f"{i:05d}.png" for i in range(n)]
         t += n
-    for (a, b), (k, kind) in current_film()[1].items():
-        if a in frames_by_shot and b in frames_by_shot:
-            frames_by_shot[a], frames_by_shot[b] = dissolve(frames_by_shot[a], frames_by_shot[b], k, kind, goal.parent / "dissolve" / f"{a}-{b}")
+    for (a, b), (k, kind, *center) in current_film()[1].items():
+        place = goal.parent / "dissolve" / f"{a or 'start'}-{b or 'end'}"
+        if kind == "iris":  # an empty side is the start or the end of the film
+            if a in frames_by_shot:
+                frames_by_shot[a] = iris(frames_by_shot[a], k, False, place, *center)
+            if b in frames_by_shot:
+                frames_by_shot[b] = iris(frames_by_shot[b], k, True, place, *center)
+        elif a in frames_by_shot and b in frames_by_shot and kind == "wipe":
+            frames_by_shot[b] = wipe(frames_by_shot[a][-1], frames_by_shot[b], k, place)
+        elif a in frames_by_shot and b in frames_by_shot:
+            frames_by_shot[a], frames_by_shot[b] = dissolve(frames_by_shot[a], frames_by_shot[b], k, kind, place)
     frame = [p for ds in frames_by_shot.values() for p in ds]
     goal.parent.mkdir(parents=True, exist_ok=True)
     ass, ds = goal.with_suffix(".ass"), goal.with_suffix(".ffconcat")
@@ -368,16 +447,16 @@ def reference_material(shots: list[dict], script, sound_fx: list[tuple], music: 
 
     from storyforge.toon import reference_material as tl
 
-    frame, group_entries, enter = [], [], {b: "dissolve" for _, b in current_film()[1]}
+    frame, group_entries, enter = [], [], {b: kind if kind in ("wipe", "iris") else "dissolve" for (_, b), (_, kind, *_) in current_film()[1].items() if b}
     for x in shots:
         t = len(frame) / FPS
         group_entries.append(N(scene=x["scene"], t0=t, dur=x["length"], enter=enter.get(x["id"], "cut"), lines=[(c["a"], c["b"], c["caption"], c["shoulder"]) for c in x["lines"]]))
-        frame += [OUTPUT_DIR / x["id"] / "frames-1080" / f"{i:05d}.png" for i in range(round(x["length"] * FPS))]
+        frame += [film_dirs()[1] / x["id"] / "frames-1080" / f"{i:05d}.png" for i in range(round(x["length"] * FPS))]
     starts = {x["id"]: c.t0 for x, c in zip(shots, group_entries)}
     film = N(shots=group_entries, dur=len(frame) / FPS, sound_fx=[(starts[c] + g, item_name, size) for c, g, item_name, size in sound_fx], music=[(starts[a] + x, starts[b] + y - starts[a] - x, item_name) for (a, x), (b, y), item_name in music])
     table = " ".join(f"shot {k}={x['id']}" for k, x in enumerate(shots, 1) if f"c{k}" != x["id"])
     # `reference_material.work_on` counts frames at the 2D film's rate
-    return tl.work_on(film, script, OUTPUT_DIR, goal, f"{extra_note}\nShot ids in the crew's records: {table}", lambda i: frame[min(len(frame) - 1, round(i / tl.FPS * FPS))])
+    return tl.work_on(film, script, film_dirs()[1], goal, f"{extra_note}\nShot ids in the crew's records: {table}", lambda i: frame[min(len(frame) - 1, round(i / tl.FPS * FPS))], film_dirs()[1] / f"film/{current_film()[0].stem}.mp4")
 
 
 def g1_segment(shots: list[dict], script, goal: Path) -> bool:
@@ -394,7 +473,7 @@ def g1_segment(shots: list[dict], script, goal: Path) -> bool:
         for u in (.12, .4, .66, .93):
             i = min(n - 1, round(n * u))
             p = goal / f"{x['scene']:02d}-{x['id']}-{i:05d}.png"
-            with Image.open(OUTPUT_DIR / x["id"] / "frames-1080" / f"{i:05d}.png") as im:
+            with Image.open(film_dirs()[1] / x["id"] / "frames-1080" / f"{i:05d}.png") as im:
                 im.convert("RGB").resize((1280, 720), Image.LANCZOS).save(p)
             ims.append(SceneImage(x["scene"], p, x["job"], 1, 0))
     result = gate_image.run(script, ims, {}, gate_image.build_deps(
@@ -418,25 +497,26 @@ def main() -> int:
     ap.add_argument("--section", default="", help="comma-separated shot ids: run G1, then join them into a preview reel")
     ap.add_argument("--film", action="store_true", help="assemble the whole film from rendered full-quality frames and out/workshop/sound/mix.wav, then run G1")
     a = ap.parse_args()
+    shots_dir, out_dir = film_dirs()
     if a.film:
         ds, script, voice_dir = shot_table()
-        print(assemble_film(ds, OUTPUT_DIR / "sound/mix.wav", OUTPUT_DIR / f"film/{current_film()[0].stem}.mp4"))
-        gate_ok = g1_segment(ds, script, OUTPUT_DIR / "film/g1")
-        shutil.copy(OUTPUT_DIR / "film/g1/g1.json", voice_dir.parent / "g1.json")  # the film crew reads the result here
+        print(assemble_film(ds, out_dir / "sound/mix.wav", out_dir / f"film/{current_film()[0].stem}.mp4"))
+        gate_ok = g1_segment(ds, script, out_dir / "film/g1")
+        shutil.copy(out_dir / "film/g1/g1.json", voice_dir.parent / "g1.json")  # the film crew reads the result here
         return 0 if gate_ok else 2
     if a.section:
         ds, script, _ = shot_table()
         shots = [next(q for q in ds if q["id"] == m) for m in a.section.split(",")]
-        print(assemble_segment(shots, OUTPUT_DIR / "clip-preview.mp4"))
-        return 0 if g1_segment(shots, script, OUTPUT_DIR / "g1") else 2
+        print(assemble_segment(shots, out_dir / "clip-preview.mp4"))
+        return 0 if g1_segment(shots, script, out_dir / "g1") else 2
     if a.file:
         job, file, item_name, x = {"shot": a.file.stem, "length": a.length, "lines": []}, a.file, a.file.stem, {"length": a.length, "lines": []}
     else:
         x = next((q for q in shot_table()[0] if q["id"] == a.shot), None)
-        if x is None or not (file := SHOTS_DIR / f"{a.shot}.py").exists():
-            ap.error(f"shot {a.shot!r} is not on the board or scripts/shots/{a.shot}.py does not exist")
+        if x is None or not (file := shots_dir / f"{a.shot}.py").exists():
+            ap.error(f"shot {a.shot!r} is not on the board or {shots_dir / a.shot}.py does not exist")
         job, item_name = performance_job(x), a.shot
-    base_dir = a.out or OUTPUT_DIR / item_name
+    base_dir = a.out or out_dir / item_name
     n = round(x["length"] * FPS)
     width, height = (1920, 1080) if a.full else (960, 540)
     if a.clip:

@@ -68,7 +68,7 @@ then run the same command again. Whoever builds the film never answers for the g
 # write and direct
 python -m storyforge.direct.genre choose <tale_slug>            # which genre suits the tale
 python -m storyforge.direct.genre check examples/<film>.json    # does the script follow its genre
-python -m storyforge.direct.crew run examples/<film>.json       # film crew: moves to whoever is next, stops for your approval
+python -m storyforge.direct.crew run examples/<film>.json       # film crew: moves to whoever is next, decides by itself, stops at the finished film
 python -m storyforge.direct.crew status examples/<film>.json
 
 # build
@@ -85,7 +85,7 @@ python -m storyforge.advise.report --dry-run
 
 # maintain
 python -m storyforge.comply.watcher                             # did a platform policy change?
-python -m storyforge.comply.regression                          # 32 screening cases, run after any model change (needs keys)
+python -m storyforge.comply.regression                          # 35 screening cases, run after any model change (needs keys)
 ruff check storyforge/ && pytest tests/
 ```
 

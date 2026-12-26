@@ -26,7 +26,7 @@ The numbers are **our own** starting points, adjusted by eye; they are not indus
 | **Cumulative sing-along** `cumulative_song` | each round adds a character, the same situation repeating, different each time | 50% | 14 | ≥ 0 | 0.25 / 0.5 / 0.3 |
 | **Shadow puppet legend** `shadow_legend` | deities, nature, things bigger than humans, magic, transformation | 80% | 24 | ≥ 1 | 0.35 / 0.8 / 0.5 |
 | **Minimalist graphic fable** `graphic_fable` | two ways of living set side by side, only two characters facing off | 50% | 16 | ≥ 1 | 0.1 / 1.2 / 0.4 |
-| **Verbal comedy** `verbal_comedy` | repartee, riddles, a clever one tricking a greedy one with a ruse, only two characters facing off | 20% | 20 | ≥ 0 | 0.15 / 0.8 / 0.6 |
+| **Verbal comedy** `verbal_comedy` | repartee, riddles, a clever one tricking a greedy one with a ruse, only two characters facing off | 35% | 20 | ≥ 0 | 0.15 / 0.8 / 0.6 |
 
 ### Silent comedy
 

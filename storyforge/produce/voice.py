@@ -13,6 +13,7 @@ Pitfall: the limit is 5000 BYTES per request, not characters. Vietnamese is mult
 
 from __future__ import annotations
 
+import base64
 import contextlib
 import difflib
 import itertools
@@ -22,6 +23,7 @@ import re
 import subprocess
 import threading
 import time
+import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -223,22 +225,40 @@ def _pitch_swing(x, sr: int) -> float:
 MAX_SPEEDUP = 1.18  # sped up beyond this it sounds like a fast-forwarded tape
 
 
+_TONE_MARKS = re.compile("[\u0300\u0301\u0303\u0309\u0323]")
+
+
+def _syllable(word: str) -> str:
+    """One spelling per syllable: "khoẻ" and "khỏe" are the same word, and transcribers write Southern "tui" as "tôi"."""
+    d = unicodedata.normalize("NFD", word)
+    word = _TONE_MARKS.sub("", d) + "".join(_TONE_MARKS.findall(d))
+    return unicodedata.normalize("NFD", "tôi") if word == "tui" else word
+
+
 def _fit_pair(a: str, b: str) -> float:
     """Overlap ratio between the approved sentence and what the machine heard, by words, ignoring punctuation and case."""
-    separate = lambda s: re.sub(r"\W+", " ", s.lower()).split()
+    separate = lambda s: [_syllable(w) for w in re.sub(r"\W+", " ", unicodedata.normalize("NFC", s.lower())).split()]
     return difflib.SequenceMatcher(None, separate(a), separate(b)).ratio()
 
 
+def _heard_rude_word(approved: str, heard: str, banned: list[str]) -> bool:
+    """Whether a rude word was heard that the approved line does not contain ("đẽo" slurred into a swear word)."""
+    words = lambda s: set(re.findall(r"\w+", unicodedata.normalize("NFC", s.lower())))
+    return bool((words(heard) - words(approved)) & set(banned))
+
+
 def openai_voice(cfg: VoiceConfig, speaker: str) -> OpenAIVoice:
-    if cfg.openai is None:
-        raise ConfigError("voice.yaml: provider openai_tts needs an `openai` block")
-    return cfg.openai.characters.get(speaker, cfg.openai.default)
+    return cfg.directed.characters.get(speaker, cfg.directed.default)
 
 
 def openai_instructions(cfg: VoiceConfig, speaker: str, emotion: str, v: OpenAIVoice | None = None, reading: str = "") -> str:
     """The role's voice quality + how to read this line (written by the director; otherwise from `emotion`)."""
     v = v or openai_voice(cfg, speaker)
-    return " ".join(f"{v.style} {reading or cfg.openai.emotion.get(emotion, '')} Pronounce like a native Vietnamese speaker, every word clear, tone marks correct; pause one beat between two sentences.".split())
+    if cfg.provider == "elevenlabs_tts":  # takes the line and nothing else: a note put in the text would be read aloud (D-087)
+        return ""
+    if cfg.provider == "gemini_tts":  # age, gender and accent belong to the voice itself; repeating them here makes it drift (D-083)
+        return " ".join((reading or cfg.directed.emotion.get(emotion, "")).split())
+    return " ".join(f"{v.style} {reading or cfg.directed.emotion.get(emotion, '')} Pronounce like a native Vietnamese speaker, every word clear, tone marks correct; pause one beat between two sentences.".split())
 
 
 @dataclass(frozen=True)
@@ -248,6 +268,7 @@ class VoiceDirection:
     cast: dict[str, OpenAIVoice]
     reads: dict[tuple[int, int], tuple[str, float]]  # (scene, line) → (delivery, strength of audio processing 0..1)
     secs: dict[tuple[int, int], float] = field(default_factory=dict)  # (scene, line) → number of seconds the picture leaves for this line
+    provider: str | None = None  # the voice ids belong to this provider; None = the one in voice.yaml
 
 
 def voice_filter(v: OpenAIVoice, intensity: float) -> str:
@@ -305,6 +326,100 @@ def _pace_ok(text: str, span_seconds: float) -> bool:
     return 0.09 * n + 0.05 <= span_seconds <= 0.5 * n + 0.7
 
 
+def _should_retry(e: BaseException) -> bool:
+    """Retry on network errors, 429 and 5xx — but not once the quota of the day is gone."""
+    import httpx
+
+    if isinstance(e, httpx.HTTPStatusError):
+        code = e.response.status_code
+        return code >= 500 or (code == 429 and "per day" not in e.response.text)
+    return isinstance(e, httpx.TransportError)
+
+
+_READING: dict[str, LocalRateLimiter] = {}
+_READING_LOCK = threading.Lock()
+
+
+def _wait_reading(model: str, per_minute: int | None) -> None:
+    """Space out readings per model. The shared limiter also counts transcriptions, so it cannot hold a cap on readings alone."""
+    if per_minute:
+        with _READING_LOCK:
+            cap = _READING.setdefault(model, LocalRateLimiter(per_minute))
+        cap.wait()
+
+
+def _openai_api(cfg: VoiceConfig, voice: OpenAIVoice, guidance: str, lang: str, post):
+    """(read a turn → WAV bytes, transcribe WAV bytes → text) through the OpenAI API."""
+    app_settings = load_settings()
+    app_settings.require("openai_api_key")
+    oa, auth_headers, base_url = cfg.directed, {"Authorization": f"Bearer {app_settings.openai_api_key}"}, "https://api.openai.com/v1"
+
+    def read(text: str) -> bytes:
+        return post(f"{base_url}/audio/speech", headers=auth_headers, json={
+            "model": voice.model or oa.model, "voice": voice.voice, "input": text, "instructions": guidance, "response_format": "wav",
+        }).content
+
+    def transcribe(wav: bytes) -> str:
+        return post(f"{base_url}/audio/transcriptions", headers=auth_headers, files={"file": ("line.wav", wav)}, data={"model": oa.check_model, "language": lang}).json().get("text", "")
+
+    return read, transcribe
+
+
+def _gemini_api(cfg: VoiceConfig, voice: OpenAIVoice, guidance: str, lang: str, post):
+    """The same pair through the Gemini API: `voice` is a library voice or a designed `voice_…` id (D-083)."""
+    app_settings = load_settings()
+    app_settings.require("gemini_api_key")
+    ge, auth_headers, base_url = cfg.directed, {"x-goog-api-key": app_settings.gemini_api_key}, "https://generativelanguage.googleapis.com/v1beta"
+
+    def read(text: str) -> bytes:
+        content = {"type": "text", "text": text}
+        if guidance:
+            content["annotations"] = [{"type": "speech_metadata", "style": guidance}]
+        r = post(f"{base_url}/interactions", headers=auth_headers, json={
+            "model": voice.model or ge.model, "input": [{"type": "user_input", "content": [content]}],
+            "response_format": {"type": "audio"}, "generation_config": {"speech_config": [{"voice": voice.voice}]},
+        }).json()
+        audio = [c["data"] for b in r.get("steps", []) for c in b.get("content", []) if c.get("type") == "audio" and c.get("data")]
+        if not audio:
+            raise VoiceError(f"Gemini TTS returned no audio for {text[:60]!r}")
+        return base64.b64decode(audio[-1])
+
+    return read, _gemini_listener(ge.check_model, lang, post)
+
+
+def _gemini_listener(model: str, lang: str, post):
+    """Transcribe WAV bytes → text. The listener is never told the approved line."""
+    app_settings = load_settings()
+    app_settings.require("gemini_api_key")
+    auth_headers, base_url = {"x-goog-api-key": app_settings.gemini_api_key}, "https://generativelanguage.googleapis.com/v1beta"
+
+    def transcribe(wav: bytes) -> str:
+        r = post(f"{base_url}/models/{model}:generateContent", headers=auth_headers, json={"contents": [{"parts": [
+            {"inlineData": {"mimeType": "audio/wav", "data": base64.b64encode(wav).decode()}},
+            {"text": f"Transcribe this audio (language: {lang}) word for word, exactly as heard, even if it makes no sense. Return only the transcript."},
+        ]}]}).json()
+        return "".join(p.get("text", "") for c in r.get("candidates", []) for p in c.get("content", {}).get("parts", []))
+
+    return transcribe
+
+
+_ELEVEN = threading.BoundedSemaphore(2)  # the smallest plans run two readings at a time
+
+
+def _elevenlabs_api(cfg: VoiceConfig, voice: OpenAIVoice, guidance: str, lang: str, post):
+    """Read through ElevenLabs, listen back through Gemini: the reader does not judge itself (D-087)."""
+    app_settings = load_settings()
+    app_settings.require("elevenlabs_api_key")
+    el = cfg.directed
+
+    def read(text: str) -> bytes:
+        with _ELEVEN:
+            return post(f"https://api.elevenlabs.io/v1/text-to-speech/{voice.voice}", headers={"xi-api-key": app_settings.elevenlabs_api_key},
+                        params={"output_format": "wav_24000"}, json={"text": text, "model_id": voice.model or el.model, "language_code": lang}).content
+
+    return read, _gemini_listener(el.check_model, lang, post) if el.check_model else None
+
+
 def _openai_line(texts: list[str], lang: str, voice: OpenAIVoice, guidance: str, cfg: VoiceConfig, limiter, paths: list[Path], intensity: float = 1.0, sec: float | None = None) -> None:
     """Read a whole dialogue turn in one breath, then cut it at the pauses into sentences.
 
@@ -315,26 +430,25 @@ def _openai_line(texts: list[str], lang: str, voice: OpenAIVoice, guidance: str,
     import httpx
     import numpy as np
 
-    oa = cfg.openai
+    oa = cfg.directed
     whole_turn = " ".join(texts)
-    app_settings = load_settings()
-    app_settings.require("openai_api_key")
-    auth_headers = {"Authorization": f"Bearer {app_settings.openai_api_key}"}
 
-    @api_retry(predicate=lambda e: isinstance(e, httpx.TransportError) or (isinstance(e, httpx.HTTPStatusError) and (e.response.status_code == 429 or e.response.status_code >= 500)))
-    def _post_openai(route: str, **kw):
+    @api_retry(predicate=_should_retry)
+    def _post(url: str, **kw):
         limiter.wait()
-        r = httpx.post(f"https://api.openai.com/v1/{route}", headers=auth_headers, timeout=90, **kw)
+        if url.endswith(("/interactions", "/audio/speech")):  # inside the retry: a repeated reading counts too
+            _wait_reading(voice.model or oa.model, oa.readings_per_minute)
+        r = httpx.post(url, timeout=90, **kw)
         r.raise_for_status()
         return r
+
+    read, transcribe = {"gemini_tts": _gemini_api, "elevenlabs_tts": _elevenlabs_api}.get(cfg.provider, _openai_api)(cfg, voice, guidance, lang, _post)
 
     raw_take = paths[0].with_suffix(".oa.wav")
     best_found, point_val, passed = None, -1.0, 0
     try:
         for _ in range(oa.takes):
-            wav = _post_openai("audio/speech", json={
-                "model": oa.model, "voice": voice.voice, "input": whole_turn, "instructions": guidance, "response_format": "wav",
-            }).content
+            wav = read(whole_turn)
             raw_take.write_bytes(wav)
             pcm = subprocess.run(["ffmpeg", "-v", "error", "-i", str(raw_take), "-f", "f32le", "-ac", "1", "-ar", "16000", "-"], capture_output=True, check=True).stdout
             x = np.frombuffer(pcm, dtype="<f4")
@@ -348,8 +462,8 @@ def _openai_line(texts: list[str], lang: str, voice: OpenAIVoice, guidance: str,
             if oa.check_model:
                 processed = raw_take.with_suffix(".loc.wav")  # listen to the PROCESSED version: the deep layer and distortion can swallow consonants and tone marks
                 run_ffmpeg(["-i", str(raw_take), "-af", voice_filter(voice, intensity), "-ar", str(cfg.sample_rate_hz), "-ac", "1", str(processed)])
-                heard = _post_openai("audio/transcriptions", files={"file": ("line.wav", processed.read_bytes())}, data={"model": oa.check_model, "language": lang}).json()
-                k = _fit_pair(whole_turn, heard.get("text", ""))
+                heard = transcribe(processed.read_bytes())
+                k = _fit_pair(whole_turn, heard) - 0.5 * _heard_rude_word(whole_turn, heard, oa.reject_heard)
             timing = all(_pace_ok(t, b - a) for t, (a, b) in zip(texts, chunk_spans))
             length = sum(b - a for a, b in chunk_spans) / voice.tempo
             d = k - 0.5 * (not timing) - (max(0.0, length / sec / MAX_SPEEDUP - 1) if sec else 0.0)
@@ -361,7 +475,7 @@ def _openai_line(texts: list[str], lang: str, voice: OpenAIVoice, guidance: str,
             if point_val >= oa.min_match and (not voice.lively or passed >= LIVELY_TAKES):
                 break
         if best_found is None:
-            raise VoiceError(f"OpenAI TTS: no take could be cut into {len(texts)} sentences: {whole_turn[:60]!r}")
+            raise VoiceError(f"{cfg.provider}: no take could be cut into {len(texts)} sentences: {whole_turn[:60]!r}")
         if point_val < oa.min_match:
             log.warning("tts: %r only reached %.2f after %d takes", whole_turn[:50], point_val, oa.takes)
         raw_take.write_bytes(best_found[0])
@@ -375,7 +489,7 @@ def _openai_line(texts: list[str], lang: str, voice: OpenAIVoice, guidance: str,
             ])
             finished.replace(p)
     except httpx.HTTPError as e:
-        raise VoiceError(f"OpenAI TTS failed on turn {whole_turn[:60]!r}: {e}") from e
+        raise VoiceError(f"{cfg.provider} failed on turn {whole_turn[:60]!r}: {e}") from e
     finally:
         raw_take.unlink(missing_ok=True)
         raw_take.with_suffix(".loc.wav").unlink(missing_ok=True)
@@ -400,7 +514,7 @@ def _synthesize_openai(units, lang: str, cfg: VoiceConfig, out_dir: Path, limite
         sec = direction.secs.get((i, u0.line_idx)) if direction else None
         extra_parts = {} if (ov.tempo, ov.effect) == (1.0, "none") else {"tempo": ov.tempo, "effect": voice_filter(ov, intensity)}
         metas = [
-            {"provider": "openai_tts", "model": cfg.openai.model, "voice": ov.voice, "pitch": ov.pitch, "style": guidance,
+            {"provider": cfg.provider, "model": ov.model or cfg.directed.model, "voice": ov.voice, "pitch": ov.pitch, "style": guidance,
              "rate_hz": cfg.sample_rate_hz, "text": t, "line": texts} | extra_parts | ({"lively": True} if ov.lively else {}) | ({"sec": sec} if sec else {})
             for t in texts
         ]
@@ -430,8 +544,10 @@ def synthesize_sentences(
     each sentence's rate = the voice's base rate + the line's emotion. A sentence that already has a WAV + matching sidecar
     skips the API — re-rendering one broken sentence only needs that WAV deleted.
     """
+    if direction and direction.provider:
+        voice_cfg = VoiceConfig.model_validate(voice_cfg.model_dump() | {"provider": direction.provider})
     is_local = voice_cfg.provider == "macos_say"
-    if voice_cfg.provider == "openai_tts":
+    if voice_cfg.provider in ("openai_tts", "gemini_tts", "elevenlabs_tts"):
         limiter = LocalRateLimiter(voice_cfg.limits.requests_per_minute)
         try:
             return _synthesize_openai(units, lang, voice_cfg, out_dir, limiter, direction)

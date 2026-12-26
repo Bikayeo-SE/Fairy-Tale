@@ -1820,3 +1820,92 @@ The repo is a shared tool (D-081), so branch names, commits, pull requests, code
 - Identifiers, file names and command flags were renamed to English. Film code kept on a user's machine that imports the old names must be updated.
 - The 3D workshop hashes parsed code instead of file bytes, so editing a comment no longer expires rendered frames.
 - The 3D workshop guide is `docs/12-WORKSHOP-3D.md`.
+
+## D-083 — Gemini 3.8 TTS becomes a voice provider, chosen per film (2026-12-25)
+
+OpenAI shuts down `gpt-4o-mini-tts` on 6 January 2027, and its suggested replacement does not read a text word for word.
+Native listeners also rank it last of ten models for Vietnamese (Voice Arena, 25 December 2026: Gemini 3.8 Flash 1122,
+ElevenLabs v4 1083, MiniMax 2.8 HD 909, `gpt-4o-mini-tts` 831). The user listened to 18 samples and accepted Gemini.
+
+- `provider: gemini_tts` shares the turn-by-turn reading, transcription check and take selection of D-073. A film's voice
+  sheet selects it with `"provider"`, so films already recorded with OpenAI keep their cached voices.
+- Library voices are all adults and list no region. Voices are therefore designed from a description (`voice_…` ids, kept
+  in the film's sheet, expire after one year). Google's filter refuses child voices: children are played by adult voices.
+- Age, gender and accent live in the voice, never in the style note. Style notes cost clarity: on three of Mận's lines the
+  transcript match went from 0.50–0.55 with a note to 0.67–0.92 without (one take each). Start without a note.
+- The Gemini transcriber is not calibrated yet; it mishears very short lines. Treat its score as a filter, not a verdict.
+- The free tier allows 10 readings a day per model, so a whole film needs billing. A daily quota error is not retried.
+*Revisit if:* the terms on services aimed at under-18s turn out to cover published videos (settle this before publishing),
+or `openai_tts` is still the default in `voice.yaml` on 6 January 2027.
+
+## D-084 — A story is clear only when a stranger can retell it (2026-12-25)
+
+The user watched "Sự tích cây nêu" and could not follow it: no thread between scenes, too far from the folk plot, a look that did not hold together.
+The crew's own test audience had reported following nearly everything. It had been given the script, the visual device, the approved ending and the shot notes.
+Given only pictures and lines, a fresh viewer of the same film listed eleven places where they got lost.
+
+- Tales carry a `spine` (what happens and because of what). The crew will not start without one.
+- Two blind retellings before production is finished and one on the finished film are compared with the spine, each judgement backed by a quote.
+- The screenwriter declares who guides the audience and what words tie each scene to the one before; the machine checks they are spoken.
+- New roles: story editor, stranger, art director, costume and prop adviser. New producer approvals: the story card, and the look with the voices.
+- `verbal_comedy` allows a narrator 35% of the words instead of 20%.
+- Work only a real person can do needs that person's name, and blocks publishing until done.
+- Films started before this decision keep their logs, but running the crew on them again asks for the new steps.
+- Trial on the same tale, heard as on the radio by the same kind of model: the old script left all six plot points half understood; a script written
+  under the new rules had all six retold with their reasons. One run each, simulated listeners, that script never screened or filmed.
+*Revisit if:* real children retell a film the blind viewer failed, or fail one it passed.
+
+## D-085 — The crew gets an ear, and it is told nothing (2026-12-25)
+
+*Problem:* no role heard the film; voices, music and effects were judged from tables.
+
+*Decision:* a listening step after production, through Gemini because Claude takes no audio. The listener gets short pieces of sound and no words, names
+or character notes. The machine does the comparing.
+
+*Why blind and in pieces:* measured on the finished "Sự tích cây nêu" and on a copy damaged on purpose (demon's voice raised by 1.7 in pitch, one line drowned in noise).
+
+| | Whole film at once, character notes given | Short pieces, nothing told |
+|---|---|---|
+| Demon turned squeaky | "deep, gruff, fits the role" | heard as a woman, reported |
+| Noise at 82 s | reported at 122 s | reported at 82 s |
+| Untouched film | 94% of words, 3 false `must` | 96% of words twice, no `must` |
+| Damaged film | last 40 s skipped without a word | every piece heard |
+
+One film, one damaged copy, two listenings of the untouched film. The film's whispered lines near the end were called too quiet both times.
+
+*Limits:* one model's ear. It never clears the film for publishing; a person still listens.
+
+*Revisit if:* a person hears a fault the listener missed, or it blames lines people hear without effort.
+
+## D-086 — The crew decides, the producer comments on the finished film (2026-12-25)
+
+*Problem 1:* four approvals per film made the user steer every step. They asked for a crew that decides by itself, gets remarks on the result, and improves from film to film.
+
+*Decision:* the crew signs the story card, the animatic and the look (`self_signed`), each with a note of what was still weak. Remarks on the finished film go
+in with `feedback`, word for word. The build checker and the director now see every remark ever made when they judge a finished film, not only those addressed to them.
+
+*Unchanged:* G0, G1 and G2 fail closed, a film in the human queue waits for a person, and only the user can clear publishing.
+
+*Problem 2:* the stranger's first retelling of "Đẽo cày giữa đường" was void. Four kinds of agent started from the chat, one of them nested, all had the user's
+message in context, with the whole plot. Earlier blind results obtained through agents may have the same flaw; this was not checked.
+
+*Decision:* `blind` roles are answered by Gemini, which receives only the request.
+
+*Limits:* Gemini knows the tale too. Asked afterwards, it admitted it once and denied it once while naming the title.
+
+*Revisit if:* finished films keep coming back with remarks an approval would have caught earlier.
+
+## D-087 — ElevenLabs v4 becomes a voice provider, chosen per film (2026-12-26)
+
+Gemini stopped a film halfway: 100 readings a day per model on Tier 1, and people on Tier 2 report the same cap. The user heard six lines of
+"Đẽo cày giữa đường" read by both and chose ElevenLabs. The same listener, twice per clip, matched 0.50–0.89 of the words for Gemini and 0.50–1.00 for ElevenLabs.
+
+- `provider: elevenlabs_tts` shares the turn-by-turn reading, cutting and take selection of D-073. A film's sheet selects it with `"provider"`.
+- Only the approved line is sent. Style notes are dropped, because this model takes no separate instruction and might read them aloud.
+- Gemini still transcribes, so the reader does not judge itself.
+- A take heard as a swear word (`reject_heard`) loses: "đẽo" was once heard as one.
+- Matching ignores where the tone mark sits ("khoẻ", "khỏe") and accepts "tôi" for "tui", which transcribers write for the Southern word. It therefore cannot tell if a voice really said "tôi".
+
+*Limits:* ElevenLabs read the six lines about 30% slower. The free plan keeps 3 voices, cannot design voices through the API and lists no commercial licence. Terms on content for children were not checked: settle them before publishing.
+
+*Revisit if:* the listener keeps missing words people hear clearly, or a film has to be published.

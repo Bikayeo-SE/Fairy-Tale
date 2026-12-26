@@ -153,7 +153,7 @@ genres:
     idea: The spoken line is the punch; the picture handles the reaction.
     beats: [hook, challenge, exchange, exchange, trap, button]
     device_required: false
-    max_narrator_share: 0.2
+    max_narrator_share: 0.35   # raised from 0.2 by D-084: a tale the audience does not know needs someone to carry the reasons
     max_words_per_line: 20
     min_silent_scenes: 0
     shot_s: [1.5, 7.0]
