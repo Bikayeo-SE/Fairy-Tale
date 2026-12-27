@@ -45,7 +45,7 @@ def test_reads_by_turn_and_caches_by_whole_turn(tmp_path, monkeypatch):
     monkeypatch.setattr(voice, "_openai_line", fake_call)
     monkeypatch.setattr(voice, "probe_duration", lambda p: 1.0)
     cfg = load_voice()
-    assert cfg.provider == "openai_tts"
+    cfg = type(cfg).model_validate(cfg.model_dump() | {"provider": "openai_tts"})  # the roles of the older films
     u = [[SentenceUnit("Khoan.", "quy", 0, "sad"), SentenceUnit("Toàn lá hả?", "quy", 0, "sad"), SentenceUnit("Cháu chọn mà.", "bac", 1, "neutral")]]
     ds = voice.synthesize_sentences(u, "vi", cfg, tmp_path, {})
     assert [(c.scene_idx, c.sent_idx, c.speaker) for c in ds] == [(1, 0, "quy"), (1, 1, "quy"), (1, 2, "bac")]

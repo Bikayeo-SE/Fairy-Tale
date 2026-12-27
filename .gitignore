@@ -23,6 +23,7 @@ out/work/
 .ruff_cache/
 secrets/
 out/screenings/
+out/voice-readings.json
 out/claude_llm/
 out/queue/
 tests/regression/report.json

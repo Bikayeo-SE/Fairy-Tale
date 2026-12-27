@@ -14,6 +14,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from storyforge.core import gpu_watch
 from storyforge.core.config import ConfigError, StageConfig
 from storyforge.stage.plan import ScenePlan3D
 
@@ -78,7 +79,7 @@ def render_scene(
         str(plan_path), str(assets_dir), str(out_dir),
     ]
     log.info("blender: scene %d, %d frames", plan.scene_idx, round(plan.duration_s * plan.fps))
-    proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    proc = gpu_watch.run(cmd)
     tail = f"\n--- stdout ---\n{(proc.stdout or '')[-4000:]}\n--- stderr ---\n{(proc.stderr or '')[-4000:]}"
     if proc.returncode != 0:
         raise BlenderError(f"blender exited with code {proc.returncode}{tail}")

@@ -953,6 +953,19 @@ class OpenAIVoice(StrictModel):
     lively: bool = False  # among word-accurate takes, keep the one with the most intonation instead of the first (D-079)
 
 
+class ReadingCap(StrictModel):
+    """What the provider lets one key read in a period. Counted before recording starts (D-088)."""
+
+    limit: int = Field(ge=1)
+    unit: Literal["readings", "characters"] = "readings"
+    per: Literal["day", "month"] = "day"
+    shared: bool = False     # one cap for all models of the provider, not one each
+    zone: str = "UTC"        # where the provider's day starts
+
+    def cost(self, text: str) -> int:
+        return len(text) if self.unit == "characters" else 1
+
+
 class OpenAITTSCfg(StrictModel):
     """Voices with acting directions: OpenAI (D-073), Gemini (D-083) or ElevenLabs (D-087). `characters` by character id; undeclared roles use `default`."""
 
@@ -961,8 +974,10 @@ class OpenAITTSCfg(StrictModel):
     takes: int = Field(default=3, ge=1, le=12)
     min_match: float = Field(default=0.85, ge=0, le=1)
     readings_per_minute: int | None = Field(default=None, ge=1)  # the provider's own cap on readings, separate from transcriptions
+    cap: ReadingCap | None = None  # None = pay as you go, nothing to run out of
     reject_heard: list[str] = []  # a take heard as one of these loses, unless the approved line says it
     default: OpenAIVoice
+    defaults: dict[str, OpenAIVoice] = {}  # lang → default voice, for providers whose voices speak one language each
     characters: dict[str, OpenAIVoice] = {}
     emotion: dict[str, str] = {}
 

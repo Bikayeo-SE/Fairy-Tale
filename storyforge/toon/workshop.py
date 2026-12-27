@@ -33,6 +33,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from storyforge.core import gpu_watch
 from storyforge.core.config import ROOT, ConfigError
 from storyforge.core.media import run_ffmpeg
 
@@ -43,7 +44,6 @@ OUTPUT_DIR = ROOT / "out/workshop"
 FILM_CONFIG = ROOT / "examples/storyboards/workshop.json"  # {"script": "examples/<film>.json", "dir": "<film>", "dissolves": [["c1", "c2", 12, "head"]]}; local only (D-081)
 MAX_DEVIATION = 34.0
 FRAMES_PER_TURN = 40  # max frames per hold of the machine
-GPU_RESET_DIR = Path("/Library/Logs/DiagnosticReports")  # macOS writes one *.gpuRestart report here per GPU reset
 
 
 def current_film() -> tuple[Path, dict]:
@@ -166,32 +166,6 @@ def _gpu_turn(frame: int = 1, machine_dir: Path | None = None):
         draw.unlink(missing_ok=True)
 
 
-def blender_count(wanted: int, minutes: float = 15.0) -> int:
-    """How many Blender processes may run now. Starting new ones on a GPU that keeps resetting takes the whole desktop down (2026-12-25: 19 resets
-    in 9 minutes, then a forced power-off), so one recent reset means one process at a time and two mean stop."""
-    resets = sum(time.time() - p.stat().st_mtime < minutes * 60 for p in GPU_RESET_DIR.glob("*.gpuRestart")) if GPU_RESET_DIR.is_dir() else 0
-    if resets >= 2:
-        raise RuntimeError(f"the GPU was reset {resets} times in the last {minutes:.0f} minutes: rendering stopped to protect the machine; do not retry, report it")
-    return 1 if resets else wanted
-
-
-def wait_until_done(r: subprocess.Popen, tally, startup_timeout: float = 75.0, standstill: float = 30.0) -> bool:
-    """Wait for a render process. Blender often hangs hard on the GPU (CPU drops to 0, no frames): if no new frame appears for too long, kill it and return False."""
-    found, moment, waiting = tally(), time.monotonic(), startup_timeout
-    try:
-        while r.poll() is None:
-            time.sleep(.2)
-            if (fresh := tally()) != found:
-                found, moment, waiting = fresh, time.monotonic(), standstill
-            elif time.monotonic() - moment > waiting:
-                return False
-        return True
-    finally:
-        if r.poll() is None:
-            r.kill()
-            r.wait()
-
-
 def performance_job(x: dict) -> dict:
     """Board shot → Blender job, converting screen seconds back to performance seconds. Frame `i` is rendered at performance second `i / FPS * timing`."""
     k = x["timing"]
@@ -206,7 +180,7 @@ def full_quality_job(x: dict) -> dict:
     return performance_job(x) | {"file": str(file.resolve()), "out": str(out_dir / x["id"] / "frames-1080"), "width": 1920, "height": 1080, "trial": False}
 
 
-def construct(file: Path, job: dict, frame: list[int], out: Path, width: int = 1920, height: int = 1080, worker_count: int = 2) -> int:
+def construct(file: Path, job: dict, frame: list[int], out: Path, width: int = 1920, height: int = 1080, worker_count: int = gpu_watch.WORKERS) -> int:
     """Render missing frames; a change in code or lines expires all old frames. Frames the GPU paints wrong are re-rendered; more than six passes is an error."""
     from storyforge.stage.render import find_blender
     from storyforge.toon.solids3d import deviation
@@ -229,7 +203,7 @@ def construct(file: Path, job: dict, frame: list[int], out: Path, width: int = 1
             log_file = Path(d) / "numbers.txt"
             with log_file.open("w") as f:
                 r = subprocess.Popen([str(blender), "-b", "--python-exit-code", "1", "--python", str(BL / "run_shot.py"), "--", str(p)], stdout=f, stderr=subprocess.STDOUT)
-                if not wait_until_done(r, lambda: sum((out / f"{i:05d}{d}.png").exists() for i in ds for d in ("", "-k"))):
+                if not gpu_watch.wait_until_done(r, lambda: sum((out / f"{i:05d}{d}.png").exists() for i in ds for d in ("", "-k"))):
                     return  # GPU hang: missing frames are re-rendered on the next pass
             if r.returncode or any(not (out / f"{i:05d}.png").exists() for i in ds):
                 raise RuntimeError(f"Blender error {r.returncode}:\n{log_file.read_text(errors='replace')[-3500:]}")
@@ -253,9 +227,10 @@ def construct(file: Path, job: dict, frame: list[int], out: Path, width: int = 1
         for d in range(0, len(missing_items), FRAMES_PER_TURN):  # a whole shot is split into batches, yielding between them to whoever only needs a few frames
             batch = missing_items[d : d + FRAMES_PER_TURN]
             with _gpu_turn(len(missing_items)):
-                n = min(blender_count(worker_count), math.ceil(len(batch) / 3))  # more than two processes fill the 4 GB of VRAM and hang the GPU
+                n = min(gpu_watch.blender_count(worker_count), math.ceil(len(batch) / 3))
                 with ThreadPoolExecutor(n) as ex:
                     list(ex.map(run_through, [batch[k::n] for k in range(n)]))
+            time.sleep(gpu_watch.REST_S if d + FRAMES_PER_TURN < len(missing_items) else 0)
         with ThreadPoolExecutor(8) as ex:
             missing_items = [i for i, h in zip(missing_items, ex.map(is_broken, missing_items)) if h]
     if missing_items:
@@ -484,6 +459,18 @@ def g1_segment(shots: list[dict], script, goal: Path) -> bool:
     return result.passed
 
 
+def early_check(x: dict, file: Path, base_dir: Path, despite: str = "") -> bool:
+    """Four preview frames of this version of the shot go through the moderation filter before the slow full-quality render (D-088)."""
+    from storyforge.comply import frame_filter
+
+    n, out = round(x["length"] * FPS), base_dir / "frames-540"
+    ks = sorted({min(n - 1, round(n * u)) for u in (.12, .4, .66, .93)})
+    construct(file, performance_job(x), ks, out, 960, 540)
+    ok, text = frame_filter.cleared(base_dir / "early-check.json", _code_stamp(file, performance_job(x)), [out / f"{i:05d}.png" for i in ks], despite)
+    print(text)
+    return ok
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("shot", nargs="?")
@@ -493,6 +480,7 @@ def main() -> int:
     ap.add_argument("--at", default="")
     ap.add_argument("--clip", action="store_true")
     ap.add_argument("--full", action="store_true")
+    ap.add_argument("--despite", default="", help="why a frame flagged by the early filter is innocent; needed to render that shot in full")
     ap.add_argument("--out", type=Path)
     ap.add_argument("--section", default="", help="comma-separated shot ids: run G1, then join them into a preview reel")
     ap.add_argument("--film", action="store_true", help="assemble the whole film from rendered full-quality frames and out/workshop/sound/mix.wav, then run G1")
@@ -520,9 +508,19 @@ def main() -> int:
     n = round(x["length"] * FPS)
     width, height = (1920, 1080) if a.full else (960, 540)
     if a.clip:
+        if not a.file:
+            from storyforge.direct.crew import look_pending
+
+            if pending := look_pending(current_film()[0]):
+                print(f"not yet: {pending}. Until then draw single frames with --at or --inspect.")
+                return 2
+            if a.full and not early_check(x, file, base_dir, a.despite):
+                return 2
         out = base_dir / f"frames-{height}"
         print(build_clip(file, job, n, out, width, height), "new frames")
         print(assemble_media(out, n, x, base_dir / f"{item_name}{'' if a.full else '-preview'}.mp4"))
+        if not a.file and not a.full:
+            early_check(x, file, base_dir, a.despite)
         return 0
     ks = [min(n - 1, round(float(g) * FPS)) for g in a.at.split(",")] if a.at else [round((n - 1) * k / max(1, (a.inspect or 6) - 1)) for k in range(a.inspect or 6)]
     out = base_dir / f"frames-{height}"

@@ -7,7 +7,9 @@ import os
 from pathlib import Path
 
 import pytest
+from PIL import Image
 
+from storyforge.comply import frame_filter
 from storyforge.comply.models import ProviderError
 from storyforge.core.config import ConfigError, load_tale
 from storyforge.direct import crew as C
@@ -43,6 +45,16 @@ def spoken_links(script):
     return out
 
 
+def heard_lines(room, **changes):
+    """Every line understood as written; `changes` maps a word to what it is taken for."""
+    rows = [ln.vi for x in room.script().scenes for ln in x.effective_lines]
+    out = []
+    for i, w in enumerate(rows):
+        taken = " ".join(changes.get(q, q) for q in w.split())
+        out.append({"n": i, "text": taken, "also": "", "clear": True, "why": "same sound" if taken != w else ""})
+    return {"lines": out}
+
+
 class FakeCrew:
     """Fake replies: `rieng[turn]` is a list of parts that differ from the sample answer, one taken per call."""
 
@@ -55,6 +67,10 @@ class FakeCrew:
         self.prompts[s.id] = prompt
         stash = self.specifics.get(s.id, [])
         extra_parts = stash.pop(0) if stash else {}
+        if s.do == "hear":
+            return heard_lines(self.room, **extra_parts), "m"
+        if s.do == "recheck":
+            return {"seen": "the hand is big now", "fixed": True, "broke": []} | extra_parts, "m"
         if s.do == "retell":
             return copy.deepcopy(RETELLING) | extra_parts, "m"
         if s.do == "match":
@@ -98,27 +114,34 @@ def heard_result(**changes):
     return {"share": 1.0, "heard": [], "recheck": [], "voices": [{"who": k, "temper": "sharp", "sounds": "deep", "sex": cast[k]["gender"], "age": cast[k]["age"]} for k in ("quy", "bac")], "problems": []} | changes
 
 
-def run_through(room, team, g0=lambda *_: (True, ""), approving=True, listen=lambda *_: (heard_result(), "ear")):
+def run_through(room, team, g0=lambda *_: (True, ""), approving=True, listen=lambda *_: (heard_result(), "ear"), look=lambda ps: []):
     """Run until it has to stop and wait for a person; return the message. The story and look approvals are waved through unless `duyet` is off."""
     tale = load_tale(room.base.slug)
     while True:
         try:
-            while C.step(room, tale, team, {}, g0=g0, g1=lambda _: (True, ""), draw=lambda *_: "draft", listen=listen):
+            while C.step(room, tale, team, {}, g0=g0, g1=lambda _: (True, ""), draw=lambda *_: "draft", listen=listen, look=look):
                 pass
         except C.Stop as e:
             s = room.next()[0].id
             if approving and s in ("plot", "look"):
                 C.approve(room, s, True, "Bi", "fine")
             elif approving and s == "looks":
-                C.done(room, "v0", P)
+                C.done(room, "v0", picture(room))
             else:
                 return str(e)
         else:
             return "done"
 
 
+def picture(room, name="evidence"):
+    """A repaired job must be shown as a picture."""
+    room.dir.mkdir(parents=True, exist_ok=True)
+    Image.new("RGB", (8, 8)).save(p := room.dir / f"{name}.png")
+    return p
+
+
 def do_work(room, tid="v1"):
-    C.done(room, tid, P)
+    C.done(room, tid, picture(room))
     d = room.dir / "reference"
     d.mkdir(exist_ok=True)
     (d / "all-film.txt").write_text("new film\n" + FILM_LINES)
@@ -128,7 +151,7 @@ def do_work(room, tid="v1"):
         os.utime(p, (fresh, fresh))
 
 
-PREP_STEPS = ["writer", "story", "director", "stranger", "story-2", "art", "designer", "costume", "background", "storyboard", "camera", "voice", "editor", "audience", "story-3", "director-2"]
+PREP_STEPS = ["writer", "lines", "story", "director", "stranger", "story-2", "art", "designer", "costume", "background", "storyboard", "camera", "voice", "editor", "audience", "story-3", "director-2"]
 RETOLD_AGAIN = ["stranger", "story-2"]
 
 
@@ -182,7 +205,7 @@ def test_removing_lines_makes_storyboard_fix_the_board(room):
     edit = {"op": "set", "after": "", "why": "", "id": f"c{scene.idx}", "scene": 0, "sec": 0, "size": "", "enter": "", "action": "", "lines": list(range(len(closed))), "sketch": ""}
     team = FakeCrew(room, director_2=[{"decisions": [q]}], writer=[{}, {"rewrite": [{"scene": scene.idx, "show": "", "lines": closed, "why": ""}]}], storyboard=[{}, {"edits": [edit]}])
     run_through(room, team)
-    assert team.calls[-4:] == ["writer", *RETOLD_AGAIN, "storyboard"]
+    assert team.calls[-5:] == ["writer", "lines", *RETOLD_AGAIN, "storyboard"]
     assert C.check_board(room.board(), room.script()) == []
 
 
@@ -193,7 +216,7 @@ def test_a_board_repair_turn_does_not_count_as_answering_the_director(room):
     edit = {"op": "set", "after": "", "why": "", "id": f"c{scene.idx}", "scene": 0, "sec": 0, "size": "", "enter": "", "action": "", "lines": list(range(len(closed))), "sketch": ""}
     team = FakeCrew(room, director_2=[{"decisions": ds}], writer=[{}, {"rewrite": [{"scene": scene.idx, "show": "", "lines": closed, "why": ""}]}], storyboard=[{}, {"edits": [edit]}])
     run_through(room, team)
-    assert team.calls[-5:] == ["writer", *RETOLD_AGAIN, "storyboard", "storyboard"]
+    assert team.calls[-6:] == ["writer", "lines", *RETOLD_AGAIN, "storyboard", "storyboard"]
     assert "move the girl away from the water" in room.last("storyboard")["reason"]
 
 
@@ -201,7 +224,7 @@ def test_g0_block_returns_to_writer_then_stops_for_a_human(room):
     team = FakeCrew(room)
     with pytest.raises(ConfigError, match="needs a human reader"):
         run_through(room, team, g0=lambda *_: (False, "A-7"))
-    assert team.calls == ["writer", "story", "director", *RETOLD_AGAIN, "writer"]
+    assert team.calls == ["writer", "lines", "story", "director", *RETOLD_AGAIN, "writer"]
 
 
 def test_rejection_makes_director_decide_again(room):
@@ -251,7 +274,7 @@ def test_build_check_reopens_task_once_then_goes_to_producer(room):
     assert "the hand is still small" in C.task_brief(room, "v1")
     with pytest.raises(ConfigError):
         C.approve(room, "publish", True, "Bi")
-    C.done(room, "v1", P)
+    C.done(room, "v1", picture(room))
     material = room.dir / "reference/all-film.txt"
     os.utime(material, (1, 1))
     with pytest.raises(ConfigError, match="film material is older"):
@@ -449,7 +472,7 @@ def test_unclear_film_cannot_be_shipped(room):
     assert "v1" in run_through(room, team)
     do_work(room)
     assert "publish" in run_through(room, team)
-    assert team.calls[1:] == ["qc", "audience-2", "story-4", "director-3", "release"]
+    assert team.calls[1:] == ["fixes", "qc", "audience-2", "story-4", "director-3", "release"]
 
 
 def test_links_must_be_audible_and_real(room):
@@ -495,16 +518,16 @@ def test_film_is_not_built_before_the_look_is_approved(room):
     C.approve(room, "draft", True, "Bi")
     assert "v0" in run_through(room, team, approving=False)
     with pytest.raises(ConfigError):
-        C.done(room, "v1", P)
-    C.done(room, "v0", P)
+        C.done(room, "v1", picture(room))
+    C.done(room, "v0", picture(room))
     assert "v0" in run_through(room, team, approving=False)  # the art director sent it back once
-    C.done(room, "v0", P)
+    C.done(room, "v0", picture(room))
     assert "look" in run_through(room, team, approving=False)
     C.approve(room, "look", False, "Bi", "the devil blends into the leaves")
     with pytest.raises(ConfigError, match="the devil blends into the leaves"):
         run_through(room, team, approving=False)
     C.reopen(room, "v0", "Bi", "the devil blends into the leaves")
-    C.done(room, "v0", P)
+    C.done(room, "v0", picture(room))
     assert "look" in run_through(room, team, approving=False)
     C.approve(room, "look", True, "Bi")
     assert "v1" in run_through(room, team, approving=False)
@@ -608,7 +631,7 @@ def test_missing_sound_stops_and_changed_film_is_heard_again(room):
     os.utime(f, (material.stat().st_mtime,) * 2)
     assert "publish" in go()
     C.reopen(room, "v1", "Bi", "make it louder")
-    C.done(room, "v1", P)
+    C.done(room, "v1", picture(room))
     assert room._need(next(s for s in room.c.steps if s.id == "ear"))[1] == "the film was just changed, listen again"
 
 
@@ -618,7 +641,7 @@ def test_crew_signs_up_to_the_finished_film_but_never_publishing(room):
     team.specifics["coordinator"][0]["tasks"].append(TASK | {"covers": ["D1", *(f"{s}.g1" for s in ("writer", "story", "director", "art", "designer", "costume", "background", "storyboard", "camera", "voice", "editor"))]})
     assert "v0" in run_through(room, team, approving=False)
     assert room.last("plot")["ok"] and "meets-devil" in room.last("plot")["note"] and room.last("draft")["by"] == "The film crew"
-    C.done(room, "v0", P)
+    C.done(room, "v0", picture(room))
     assert "v1" in run_through(room, team, approving=False) and room.last("look")["ok"]
     do_work(room)
     assert "publish" in run_through(room, team, approving=False)
@@ -636,14 +659,14 @@ def test_blind_roles_are_played_by_another_model(room):
     class BlindModel:
         calls = 0
 
-        def generate_json(self, *_):
+        def generate_json(self, prompt, schema, *_):
             BlindModel.calls += 1
-            return copy.deepcopy(RETELLING), "gemini"
+            return (copy.deepcopy(RETELLING) if "retell" in schema["properties"] else heard_lines(room)), "gemini"
 
     team, tale = FakeCrew(room), load_tale(room.base.slug)
     while not room.last("stranger"):
         C.step(room, tale, team, {}, g0=lambda *_: (True, ""), blind_llm=BlindModel())
-    assert BlindModel.calls == 1 and "stranger" not in team.calls and room.last("stranger")["model"] == "gemini"
+    assert BlindModel.calls == 2 and not {"stranger", "lines"} & set(team.calls) and room.last("stranger")["model"] == "gemini"
 
 
 def test_film_checker_sees_every_remark():
@@ -669,3 +692,92 @@ def test_g0_points_at_the_flagged_sentence(room):
     out = C._flagged_sentences(room.script(), {1}, Filter())
     assert out.startswith("; scene 1,") and f'"{TARGET}"' in out and "violence" in out and "scene 2" not in out
     assert C._flagged_sentences(room.script(), {1}, Broken()) == ""  # the block itself still stands
+
+
+# ------------------------------------------------------------------ D-088
+def test_a_line_heard_as_something_else_goes_back_to_the_writer_before_anyone_else_works(room):
+    team = FakeCrew(room, lines=[{"nửa": "nữa"}])
+    with pytest.raises(ProviderError):  # this writer keeps the words, see the next test
+        run_through(room, team)
+    assert team.calls[:4] == ["writer", "lines", "writer", "story"]
+    assert '"nữa" instead of "nửa"' in room.turns("writer")[1]["reason"]
+
+
+def test_stubborn_lines_end_up_with_the_director(room):
+    """The writer may keep the words, but then the director has to answer for them."""
+    with pytest.raises(ProviderError, match=r"lines\.1"):
+        run_through(room, FakeCrew(room, lines=[{"nửa": "nữa"}]))
+    run_through(room, FakeCrew(room, director_2=[{"decisions": [QD | {"ids": [k for k in room.note_ids(room.c.stages["prep"].steps) if k.startswith("lines.")], "verdict": "drop"}]}]))
+    assert room.last("director-2")
+
+
+def test_pictures_are_judged_while_the_voices_are_still_missing(room):
+    plan = lambda ids: {"tasks": [TASK | {"id": "v0", "phase": "look"}, TASK | {"id": "v2", "phase": "look", "owner": "voice"}, TASK | {"covers": ids}], "skipped": []}
+    team = FakeCrew(room)
+    run_through(room, team)
+    C.approve(room, "draft", True, "Bi")
+    team.specifics["coordinator"] = [plan(list(room.work_ids()))]
+    run_through(room, team, approving=False)
+    C.done(room, "v0", picture(room))
+    assert "v2" in run_through(room, team, approving=False)
+    assert team.calls[-1] == "art-2" and not room.look_ok()
+    C.done(room, "v2", P)
+    assert "look" in run_through(room, team, approving=False)
+    assert team.calls.count("art-2") == 1  # a voice sample does not make anyone look at the pictures again
+
+
+def _flag(*names):
+    return lambda ps: [frame_filter.Seen(str(p), p.stem in names, "violence", .8 if p.stem in names else .1) for p in ps]
+
+
+def test_a_flagged_sample_must_be_answered_by_the_art_director(room):
+    team = FakeCrew(room)
+    run_through(room, team)
+    C.approve(room, "draft", True, "Bi")
+    run_through(room, team, approving=False)
+    C.done(room, "v0", picture(room))
+    with pytest.raises(ProviderError, match="flagged by the filter"):
+        run_through(room, team, approving=False, look=_flag("evidence"))
+    assert "violence 0.80" in team.prompts["art-2"]
+    team.specifics["art-2"] = [{"deliverable": [{"scene": 1, "item": "v0", "detail": "it is only a plough"}]}]
+    assert "look" in run_through(room, team, approving=False, look=_flag("evidence"))
+
+
+def test_a_bad_repair_is_sent_back_at_once_and_only_once(room):
+    team = FakeCrew(room, fixes=[{"broke": ["the arm goes through the dog's head"]}, {"broke": ["still through the head"]}])
+    run_through(room, team)
+    C.approve(room, "draft", True, "Bi")
+    run_through(room, team)
+    do_work(room)
+    run_through(room, team)
+    C.reopen(room, "v1", "Bi", "bigger hand")
+    with pytest.raises(ConfigError, match="must be a picture"):
+        C.done(room, "v1", P)
+    C.done(room, "v1", picture(room, "second"))
+    assert "v1" in run_through(room, team)  # open again without anybody building the film
+    assert "the arm goes through" in C.task_brief(room, "v1") and "BEFORE it" in team.prompts["fixes"]
+    do_work(room)
+    run_through(room, team)
+    assert team.calls.count("fixes") == 2 and "still through the head" in team.prompts["qc"]
+
+
+def test_a_repair_that_newly_trips_the_filter_is_not_accepted(room):
+    team = FakeCrew(room)
+    run_through(room, team)
+    C.approve(room, "draft", True, "Bi")
+    run_through(room, team)
+    do_work(room)
+    C.reopen(room, "v1", "Bi", "bigger hand")
+    C.done(room, "v1", picture(room, "aiming"))
+    assert "v1" in run_through(room, team, look=_flag("aiming"))
+    assert not room.last("fixes")["ok"]
+
+
+def test_a_film_already_in_production_is_not_pulled_back_by_the_new_check(room):
+    team = FakeCrew(room)
+    run_through(room, team)
+    C.approve(room, "draft", True, "Bi")
+    run_through(room, team)
+    for p in (room.dir / "turns").glob("*-lines.json"):
+        p.unlink()
+    assert room.last("lines") is None and room.next()[0].id != "lines"

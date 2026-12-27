@@ -9,10 +9,11 @@ from __future__ import annotations
 import hashlib
 import json
 import math
-import subprocess
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+from storyforge.core import gpu_watch
 
 CAMERA_VIEW = [0.0, -400.0, 1.0]  # center and zoom of the shot being drawn; `CameraShot.draw` sets it before calling the characters
 PENDING_IMAGES: dict[str, dict] = {}  # key → record still waiting to be built
@@ -136,7 +137,7 @@ def deviation(p: Path, k: Path) -> float:
 MAX_DEVIATION = 26.0  # measured: 163 good images differ by at most 15.5; three truly broken frames differ by 44.6 · 147.9 · 177.9
 
 
-def construct(worker_count: int = 3) -> int:
+def construct(worker_count: int = gpu_watch.WORKERS) -> int:
     """Build every missing image with `worker_count` parallel Blender processes. Images already in the store are reused.
 
     The GPU occasionally returns a blank image or paints a whole color black (measured: a few frames in 2,000). Each image gets a separately rendered
@@ -179,7 +180,7 @@ def _build_pass(missing_items: list[tuple[str, dict]], worker_count: int) -> Non
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / "job.json"
             p.write_text(json.dumps({"out": str(STORE_DIR), "items": ds}))
-            r = subprocess.run([str(blender), "-b", "--python-exit-code", "1", "--python", str(CHARACTER_SCRIPT), "--", str(p)], capture_output=True, text=True, check=False)
+            r = gpu_watch.run([str(blender), "-b", "--python-exit-code", "1", "--python", str(CHARACTER_SCRIPT), "--", str(p)])
             if r.returncode:
                 raise RuntimeError(f"Blender error {r.returncode}:\n{(r.stdout + r.stderr)[-3000:]}")
 

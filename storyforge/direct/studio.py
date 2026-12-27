@@ -23,15 +23,31 @@ from storyforge.core.config import (
     TaleConfig,
     load_comply,
     load_tale,
+    load_voice,
 )
 from storyforge.direct.genre import Genre, load_genres, require
 from storyforge.ingest.script_parser import Script, load_script
 from storyforge.produce.voice import VoiceDirection
 
-# Built-in OpenAI TTS male/female voices; described per the docs, real quality needs a listening test (results go into the prompt).
-VOICE_CATALOG = {"onyx": "male, deep, full", "ash": "male, husky, forceful", "echo": "male, medium bright", "ballad": "male, soft, emotional", "cedar": "male, warm, natural",
+# Voices the director can pick from, per provider; described per the docs, real quality needs a listening test (results go into the prompt).
+# ElevenLabs has none: its voice ids belong to an account and are written into the film's sheet by hand (D-087).
+VOICE_CATALOG: dict[str, dict[str, str]] = {
+    "gemini_tts": {
+        "vi-vn-advisor-6": "female, 40, medium, enthusiastic, fun; the default narrator",
+        "vi-vn-assistant-8": "female, 24, high, warm, dry humour",
+        "vi-vn-csagent-4": "female, 24, high, warm",
+        "vi-vn-tutor-3": "female, 59, high, fast, energetic",
+        "vi-vn-training-4": "female, 55, medium, approachable",
+        "vi-vn-concierge-1": "male, 22, low, approachable",
+        "vi-vn-assistant-3": "male, 30, low, warm",
+        "vi-vn-tutor-4": "male, 38, low, laid-back",
+        "vi-vn-training-6": "male, 49, low, fast, energetic",
+        "vi-vn-tutor-2": "male, 62, low, direct",
+    },
+    "openai_tts": {"onyx": "male, deep, full", "ash": "male, husky, forceful", "echo": "male, medium bright", "ballad": "male, soft, emotional", "cedar": "male, warm, natural",
          "verse": "male, flexible, strongly acted", "fable": "storyteller, neutral", "sage": "female, composed", "coral": "female, warm", "nova": "female, bright", "shimmer": "female, light",
-         "marin": "female, natural", "alloy": "neutral"}
+         "marin": "female, natural", "alloy": "neutral"},
+}
 DEFAULT_STAGING = (
     "a 2D line-drawn film in landscape 16:9, one field with the ground cut in cross-section, a house on the left, a tree on the right. Only the characters "
     "in the list and an earthworm (which does not speak). Each scene under 25 seconds, the whole film about two minutes."
@@ -53,14 +69,19 @@ WRITE_SCHEMA = _obj(
     )},
 )
 NUM = {"type": "number"}
-VOICE_SCHEMA = _obj(
-    vision=STR,
-    cast={"type": "array", "items": _obj(
-        speaker=STR, role=STR, voice={"type": "string", "enum": sorted(VOICE_CATALOG)}, pitch=NUM, tempo=NUM,
-        effect={"type": "string", "enum": ["none", "monster", "elder"]}, style=STR,
-    )},
-    lines={"type": "array", "items": _obj(scene={"type": "integer"}, line={"type": "integer"}, read=STR, strength=NUM)},
-)
+
+
+def voice_schema(provider: str) -> dict:
+    return _obj(
+        vision=STR,
+        cast={"type": "array", "items": _obj(
+            speaker=STR, role=STR, voice={"type": "string", "enum": sorted(VOICE_CATALOG[provider])}, pitch=NUM, tempo=NUM,
+            effect={"type": "string", "enum": ["none", "monster", "elder"]}, style=STR,
+        )},
+        lines={"type": "array", "items": _obj(scene={"type": "integer"}, line={"type": "integer"}, read=STR, strength=NUM)},
+    )
+
+
 DIRECT_SCHEMA = _obj(
     vision=STR,
     scenes={"type": "array", "items": _obj(
@@ -152,7 +173,7 @@ RETURN for each scene, written in Vietnamese:
 Return JSON matching the schema, with every scene in idx order."""
 
 
-def voice_prompt(script: Script, tale: TaleConfig, g: Genre, audition_results: str = "") -> str:
+def voice_prompt(script: Script, tale: TaleConfig, g: Genre, audition_results: str = "", provider: str = "gemini_tts") -> str:
     lines = "\n".join(f"[scene {s.idx} line {i} · {ln.speaker} · {ln.emotion}] {ln.vi}" for s in script.scenes for i, ln in enumerate(s.effective_lines))
     return f"""You are the VOICE DIRECTOR of an animated film. Choose a voice for each role and direct how each line is read. Do not change a single word of the dialogue.
 
@@ -173,7 +194,8 @@ DIRECT EACH LINE (`lines`, every line, `scene` and `line` following the numbers 
 - The audience is children aged 5–8: no screaming, no hissing close to the ear. Do not insert laughter, sighs or any word outside the dialogue.
 - Write `vision`, `role`, `style` and `read` in Vietnamese.
 
-AVAILABLE VOICES: {'; '.join(f'{k} ({v})' for k, v in VOICE_CATALOG.items())}.
+AVAILABLE VOICES: {'; '.join(f'{k} ({v})' for k, v in VOICE_CATALOG[provider].items())}.
+{'This service takes age, voice quality and accent from the chosen voice, not from `style`. A note in `read` blurs the words: leave `read` empty unless the line needs one.' if provider == "gemini_tts" else ""}
 {f"RESULTS OF VIETNAMESE VOICE TESTS (really measured, take priority over the descriptions above):{chr(10)}{audition_results}" if audition_results else ""}
 
 {_base(script, tale, g)}
@@ -188,8 +210,11 @@ Return JSON matching the schema."""
 
 def voice(script: Script, tale: TaleConfig, llm: LLM, temperature: float = 0.7, audition_results: str = "") -> dict:
     """Voice direction: does not touch the lines, so no need to rerun G0."""
-    data, model = llm.generate_json(voice_prompt(script, tale, load_genres().get(script.genre), audition_results), VOICE_SCHEMA, temperature)
-    out = {"model": model, **data}
+    provider = load_voice().provider
+    if provider not in VOICE_CATALOG:
+        raise ProviderError(f"voice.yaml: provider {provider} has no voices for the director to pick from; write the film's voice sheet by hand")
+    data, model = llm.generate_json(voice_prompt(script, tale, load_genres().get(script.genre), audition_results, provider), voice_schema(provider), temperature)
+    out = {"model": model, "provider": provider, **data}
     parse_voice(out, script)
     return out
 
@@ -201,7 +226,10 @@ def parse_voice(data: dict, script: Script) -> VoiceDirection:
     cast = {c["speaker"]: OpenAIVoice(**{k: c[k] for k in ("voice", "style", "pitch", "tempo", "effect")}, lively=c.get("lively", False), model=c.get("model")) for c in data["cast"]}
     if set(reads) != set(can) or not set(can.values()) <= set(cast):
         raise ProviderError(f"voice direction does not match the script: mismatched lines {sorted(set(reads) ^ set(can))}, missing roles {sorted(set(can.values()) - set(cast))}")
-    return VoiceDirection(cast, reads, {(int(v["scene"]), int(v["line"])): float(v["sec"]) for v in data["lines"] if v.get("sec")}, data.get("provider"))
+    provider = data.get("provider")
+    if not provider and all(c["voice"] in VOICE_CATALOG["openai_tts"] for c in data["cast"]):  # written while OpenAI was the default (before D-089)
+        provider = "openai_tts"
+    return VoiceDirection(cast, reads, {(int(v["scene"]), int(v["line"])): float(v["sec"]) for v in data["lines"] if v.get("sec")}, provider)
 
 
 def _scenes_by_idx(data: dict, script: Script, role: str) -> dict[int, dict]:

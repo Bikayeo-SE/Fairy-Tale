@@ -15,10 +15,11 @@ and `secrets/`.
 
 | `.env` variable | Source | Used for | Money |
 |---|---|---|---|
-| `GEMINI_API_KEY` | Google AI Studio (section 2) | rubric/rewrite/G0 translation · character sheets + art · G1 VLM | ~0.03 USD/tale for text; images are the largest item |
+| `GEMINI_API_KEY` | Google AI Studio (section 2) | voices (default, D-089) · listening back · art · rubric if `backend: gemini` | ~0.03 USD/tale for text; images are the largest item |
 | `GOOGLE_APPLICATION_CREDENTIALS`, `GCP_PROJECT_ID` | GCP service account (section 3) | Chirp 3 HD (TTS) · Natural Language (en) | free within the quota of 1 million characters/month |
 | `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN_VI/EN` | GCP OAuth (section 4) | YouTube publishing, Reporting/Analytics | free, quota 10,000 units/day |
 | `OPENAI_API_KEY` | OpenAI (section 5) | Text + image moderation (G0/G1/G2) | the moderation endpoint is **free** |
+| `ELEVENLABS_API_KEY` | ElevenLabs, optional (D-087) | voices of films whose sheet asks for it | the free plan is for non-commercial use only |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | BotFather (section 6) | morning report | free |
 | `TIKTOK_CLIENT_KEY`, `_SECRET`, `TIKTOK_REFRESH_TOKEN_VI/EN` | TikTok for Developers (section 7) | Direct Post | free, needs an audit |
 | `DATABASE_URL` | Docker (section 8) | Postgres | free |
@@ -180,9 +181,8 @@ the app's access at `myaccount.google.com/permissions` and run again.
 ### 4.4 Two administrative tasks (week 1 of the plan)
 - Create the Reporting job **as soon as you have a token**: `python -m storyforge.observe.yt_reporting create-jobs`
   (the 30-day backfill counts from creation — every day of delay is a day lost).
-- Submit the **YouTube API Services – Audit and Quota Extension Form**. Until the audit passes, videos
-  uploaded through the API are locked Private — which is the correct first step of the flow, but `publish_one --check` will
-  not be able to make them public.
+- Submit the **YouTube API Services – Audit and Quota Extension Form**. It raises the quota. Since
+  2 November 2026 uploads from unverified projects are no longer locked Private (D-089); the flow still uploads as Private first (D-011).
 - Create a playlist on each channel and fill `playlist_id` into `config/publish.yaml`.
 
 ---

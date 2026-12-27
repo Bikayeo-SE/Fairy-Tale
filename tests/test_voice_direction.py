@@ -142,3 +142,34 @@ def test_pitch_swing_separates_flat_and_lively_voices():
     lively_tone = np.sin(2 * np.pi * np.cumsum(150 * 2 ** (.5 * np.sin(2 * np.pi * t))) / 16000)
     assert voice._pitch_swing(flat_tone, 16000) < .05 and .7 < voice._pitch_swing(lively_tone, 16000) < 1.1
     assert voice._pitch_swing(np.zeros(16000) + 1e-9, 16000) == 0.0
+
+
+def _answer(sheet, **names):
+    return {k: v for k, v in sheet.items() if k not in ("model", "provider")} | {"cast": [{**c, "voice": names.get(c["speaker"], c["voice"])} for c in sheet["cast"]]}
+
+
+def test_director_picks_from_the_active_provider_and_the_sheet_says_which(script, voice_sheet):
+    seen = {}
+
+    class Director:
+        def generate_json(self, prompt, schema, temperature):
+            seen.update(prompt=prompt, voices=schema["properties"]["cast"]["items"]["properties"]["voice"]["enum"])
+            return _answer(voice_sheet, quy="vi-vn-tutor-4", bac="vi-vn-tutor-2"), "claude-test"
+
+    sheet = studio.voice(script, load_tale(script.slug), Director())
+    assert sheet["provider"] == "gemini_tts" and studio.parse_voice(sheet, script).provider == "gemini_tts"
+    assert seen["voices"] == sorted(studio.VOICE_CATALOG["gemini_tts"]) and "cedar" not in seen["prompt"]
+
+
+def test_director_refuses_a_provider_without_a_catalogue(script, voice_sheet, monkeypatch):
+    c = load_voice()
+    monkeypatch.setattr(studio, "load_voice", lambda: type(c).model_validate(c.model_dump() | {"provider": "elevenlabs_tts"}))
+    with pytest.raises(ProviderError, match="by hand"):
+        studio.voice(script, load_tale(script.slug), None)
+
+
+def test_sheet_from_before_the_switch_keeps_its_openai_voices(script, voice_sheet):
+    old = {k: v for k, v in voice_sheet.items() if k != "provider"}
+    assert studio.parse_voice(old, script).provider == "openai_tts"
+    mixed = {**old, "cast": [{**c, "voice": "voice_abc"} for c in old["cast"]]}
+    assert studio.parse_voice(mixed, script).provider is None

@@ -119,12 +119,17 @@ Do not reorder. G0 sits before every paid call on purpose: blocking at the scrip
   washes out without any error — the image still "looks like an image", only the colours are wrong against the tale's palette.
 
 - **A scene without dialogue must have `show`** (describing what the audience sees). G0 scores `show` together with the dialogue; a script whose `show` is blocked goes to the human queue (D-071).
-- **The OpenAI voice reads by dialogue turn and is then cut into sentences** (D-073); short sentences read on their own come out with wrong words. Changing the voice changes durations: the whole film must be redrawn and G1 re-run.
+- **The default voice is Gemini** (D-089); OpenAI's reading model shuts down on 2027-01-06. Voice ids belong to one provider: a film's voice sheet must name its `provider`.
+- **Directed voices read by dialogue turn and are then cut into sentences** (D-073); short sentences read on their own come out with wrong words. Changing the voice changes durations: the whole film must be redrawn and G1 re-run.
 - **2D film characters are now ink-outlined 3D** (D-075, `toon/solids3d.py`). The GPU occasionally paints one frame wrong: do not skip the cross-check step, and scan the whole frame sequence rather than only inspecting a sparse grid.
 - **3D workshop: every frame is a pure function of `t`, one render run at a time.** Parts shared by several shots must be named `scripts/shots/_*.py`, otherwise changing the code does not expire the old frames.
 - **Whoever plays the stranger or the test audience must know nothing about the tale** (D-084): hand over only `request.json`, never the script, the plot or a hint. An audience that has read the script always says it understood.
 - **The crew's listener (`direct/ear.py`, D-085) must be told nothing** about words or characters, and hears short pieces: told "this is a demon",
   Gemini praised a voice that had been ruined on purpose; given the whole film, it skipped 40 seconds. It calls a paid API on every new cut.
+- **One Blender at a time, and stop at the first GPU reset** (D-088, `core/gpu_watch.py`). Start Blender only through `gpu_watch`; never raise the count or retry after a reset.
+- **Lines are checked by sound before recording** (D-088, `direct/homophones.py`): Southern voices say nghĩ and nghỉ alike, and a transcriber hides it. Put such a word in a phrase with one meaning.
+- **Do not animate whole shots before the crew has signed the look**, and hand in every repair with a picture: someone else looks at it before the full render (D-088).
+- **A recording is counted against the provider's cap before it starts** (`cap` in `config/voice.yaml`). When it refuses, do not split the run to get around it: some lines would stay silent.
 - **Do not commit scripts.** The repo contains tooling only (D-081): `examples/`, `out/studio/`, `scripts/shots/`, `scripts/phim_*.py` are outside git, never `git add -f` them.
   Tests use the samples in `tests/`, they do not rely on `examples/`. Those files have no copy in git: do not delete them, do not `git clean -x`.
 - **Videos are built horizontal 16:9 only**, no more vertical versions unless requested.

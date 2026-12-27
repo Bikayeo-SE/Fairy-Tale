@@ -5,6 +5,7 @@ import os
 
 import pytest
 
+from storyforge.core import gpu_watch
 from storyforge.toon import workshop
 
 
@@ -107,15 +108,15 @@ def test_odd_frames_catches_a_run_of_frames_and_lost_transparency(tmp_path):
 
 def test_gpu_resets_slow_down_then_stop(tmp_path, monkeypatch):
     """No recent reset: as asked. One: a single process. Two: refuse to render. Old reports do not count."""
-    monkeypatch.setattr(workshop, "GPU_RESET_DIR", tmp_path)
+    monkeypatch.setattr(gpu_watch, "GPU_RESET_DIR", tmp_path)
     (tmp_path / "old.gpuRestart").touch()
     os.utime(tmp_path / "old.gpuRestart", (0, 0))
-    assert workshop.blender_count(2) == 2
+    assert gpu_watch.blender_count(2) == 2
     (tmp_path / "a.gpuRestart").touch()
-    assert workshop.blender_count(2) == 1
+    assert gpu_watch.blender_count(2) == 1
     (tmp_path / "b.gpuRestart").touch()
     with pytest.raises(RuntimeError, match="reset 2 times"):
-        workshop.blender_count(2)
+        gpu_watch.blender_count(2)
 
 
 def test_modules_follow_the_import_path(tmp_path):
@@ -215,7 +216,7 @@ def test_hung_blender_is_cut_early():
     import subprocess
     import sys
 
-    from storyforge.toon.workshop import wait_until_done
+    from storyforge.core.gpu_watch import wait_until_done
 
     r = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])
     assert not wait_until_done(r, lambda: 0, startup_timeout=.5) and r.returncode is not None
@@ -260,3 +261,50 @@ def test_grid_without_frames(tmp_path):
 
     _contact_sheet([], 3, 640, tmp_path / "x.png")
     assert not (tmp_path / "x.png").exists()
+
+
+def test_a_reset_during_a_render_stops_blender(tmp_path, monkeypatch):
+    """Three resets in 80 seconds happened under a render that was already running: checking only before the start is too late."""
+    import subprocess
+    import sys
+    import threading
+
+    monkeypatch.setattr(gpu_watch, "GPU_RESET_DIR", tmp_path)
+    (tmp_path / "earlier.gpuRestart").touch()
+    os.utime(tmp_path / "earlier.gpuRestart", (0, 0))
+    sleeper = [sys.executable, "-c", "import time; time.sleep(30)"]
+    for start in (lambda: gpu_watch.run(sleeper), lambda: gpu_watch.wait_until_done(subprocess.Popen(sleeper), lambda: 0)):
+        t = threading.Timer(.5, (tmp_path / "new.gpuRestart").touch)
+        t.start()
+        with pytest.raises(gpu_watch.GpuReset, match="while rendering"):
+            start()
+        t.join()
+        (tmp_path / "new.gpuRestart").unlink()
+    r = gpu_watch.run([sys.executable, "-c", "print('ok')"])
+    assert (r.returncode, r.stdout) == (0, "ok\n")
+
+
+def test_one_blender_at_a_time_unless_asked():
+    import inspect
+
+    from storyforge.toon import solids3d
+
+    assert gpu_watch.WORKERS == 1
+    assert {inspect.signature(f).parameters["worker_count"].default for f in (workshop.construct, solids3d.construct)} == {1}
+
+
+def test_a_flagged_shot_is_not_rendered_in_full_without_a_reason(tmp_path):
+    from storyforge.comply.frame_filter import Seen, cleared
+
+    asked, store = [], tmp_path / "early-check.json"
+
+    def looker(paths, bad=True):
+        asked.append(paths)
+        return [Seen("a.png", bad, "violence", .85 if bad else .2)]
+
+    assert not cleared(store, "v1", [], looker=looker)[0]
+    ok, text = cleared(store, "v1", [], "it is a plough", looker=looker)
+    assert ok and "it is a plough" in text and len(asked) == 1  # the same version is not asked about twice
+    ok, text = cleared(store, "v2", [], looker=looker)  # new code: the old excuse does not carry over
+    assert not ok and "0.85" in text
+    assert cleared(store, "v3", [], looker=lambda p: looker(p, False))[0]

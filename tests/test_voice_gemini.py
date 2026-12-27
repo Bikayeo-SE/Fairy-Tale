@@ -98,3 +98,10 @@ def test_the_reading_cap_is_counted_per_model(monkeypatch):
     voice._wait_reading("c", None)  # no cap configured: nothing to wait for
     assert len(waits) == 3 and set(voice._READING) == {"a", "b"}
     assert _cfg().gemini.readings_per_minute <= 10
+
+
+def test_gemini_is_the_default_and_english_gets_an_english_voice():
+    c = load_voice()
+    assert c.provider == "gemini_tts"  # OpenAI's reading model shuts down on 2027-01-06 (D-089)
+    assert voice.openai_voice(c, "anyone", "vi").voice.startswith("vi-vn-")
+    assert voice.openai_voice(c, "anyone", "en").voice.startswith("en-us-")

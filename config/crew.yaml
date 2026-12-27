@@ -9,6 +9,8 @@ name_by: 0.34           # the tale's `key_terms` must be heard within this share
 max_half: 0.25          # share of the plot points a stranger may retell without the reason before the story counts as unclear
 max_speech_s: 170       # estimated seconds of speech in the whole film: clarity must come from better words, not from ever more of them
 ear_model: gemini-3.6-flash   # the listener (D-085): paid, about twenty short calls per finished cut
+accent: south           # what the voices speak: `south` cannot tell hỏi from ngã, `north` merges tr/ch, s/x, r/d/gi (D-088)
+max_unheard: 2          # how often the writer is sent back over lines that can be heard as something else; after that the director has to answer them
 blind_model: gemini-3.6-flash   # plays the `blind` roles: agents started from a chat already see the plot in the producer's message (D-086)
 self_signed: [plot, draft, look]   # the crew decides these itself; the producer watches the finished film and comments (D-086). `publish` is not allowed here
 min_heard: 0.6          # a line fewer than this share of whose words came through is reported as not understood
@@ -19,12 +21,15 @@ makers: [modeler, background, animator, sound, voice, editor]   # the people who
 #   g0/g1: screening gates · board: the machine draws the storyboard images; with `video` it assembles an animatic with sound · revise: whoever still owes work from the sign-off turn
 #   ok: an approval; signed by the crew if listed in `self_signed`, otherwise waits for the PRODUCER · plan: divide the work · tasks: do each task · check: compare the film with the decisions
 #   listen: hears the finished sound track without the script (Gemini, D-085); the machine compares what it heard with the approved lines
+#   hear: every line alone, spelled by sound: does a listener take a word for its sound-alike? Before anything is recorded (D-088)
+#   screen: the moderation filter looks at the sample pictures · recheck: a separate person looks at each repaired job at once
 #   retell: someone who has never heard the tale tells it back · match: compare that retelling (`of`) with the tale's `spine`
 stages:
   prep:
     name: Preproduction
     steps:
       - {id: writer}
+      - {id: lines, do: hear}
       - {id: story}
       - {id: director}
       - {id: stranger, do: retell}
@@ -52,8 +57,10 @@ stages:
       - {id: coordinator, do: plan, sees: draft}
       - {id: continuity, sees: draft}
       - {id: looks, do: tasks}      # only the tasks with phase `look`: finished colour frames and voice samples
-      - {id: art-2, sees: look}
+      - {id: samples, do: screen}   # an early warning for the art director, never a pass
+      - {id: art-2, sees: look}     # judges the pictures without waiting for the voice samples
       - {id: look, do: ok}          # the producer sees the real look and hears the voices BEFORE the bulk of the work
+      - {id: fixes, do: recheck}    # before the next job: a repair often breaks what was next to it
       - {id: tasks, do: tasks}
   finish:
     name: Finishing

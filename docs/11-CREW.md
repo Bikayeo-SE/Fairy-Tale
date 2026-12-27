@@ -5,11 +5,11 @@ Each position is a separate person, with a personality, taste, quirks and delive
 ## Three stages
 
 ```
-STORY         screenwriter → story editor → director → a stranger retells it → compared with the plot → [G0] → PRODUCER APPROVES THE STORY CARD
+STORY         screenwriter → every line heard without the script → story editor → director → a stranger retells it → compared with the plot → [G0] → PRODUCER APPROVES THE STORY CARD
 PREPRODUCTION art director → character design → costume → set design → storyboard → cinematography → voice → editing → animatic with sound
               → test audience 1 retells it → compared with the plot → director's final call → whoever still owes work fixes it → PRODUCER APPROVES THE ANIMATIC
-PRODUCTION    coordinator splits the work → secretary's log → look tasks (finished colour frames, voice samples) → art director checks them
-              → PRODUCER APPROVES THE LOOK AND THE VOICES → every other job
+PRODUCTION    coordinator splits the work → secretary's log → look tasks (finished colour frames, voice samples) → early filter → art director checks them
+              → PRODUCER APPROVES THE LOOK AND THE VOICES → every other job, each repair looked at by someone else at once
 FINISHING     secretary checks → the listener hears the film → build checker and child advisor → test audience 2 retells it → compared with the plot → director's final call → [G1] → release
               → PRODUCER ALLOWS PUBLISHING
 ```
@@ -38,6 +38,13 @@ FINISHING     secretary checks → the listener hears the film → build checker
   after three failures the producer sees it anyway, with the failures listed, and must give a reason to accept it.
 - What viewers could not follow gets a `.m` code. The director cannot drop it, and cannot mark the finished film ready while one remains.
 - The screenwriter may add characters and add or drop scenes until the storyboard exists, not after.
+
+## Checks that come early (D-088)
+
+- `lines`: a blind reader gets every line alone, spelled by sound for the `accent` in `config/crew.yaml`. A word taken for its sound-alike (nghĩ/nghỉ) is a `must` and goes back to the screenwriter; a line too clipped to understand is a `should`.
+- `samples`: the moderation filter scores the sample pictures. The art director must `reopen` a flagged one or say in `deliverable` why it is innocent. They judge the pictures as soon as those exist; voice samples may come later.
+- `fixes`: when a reopened job is handed in, a separate person compares the picture with the one from before. The evidence must be a picture. A bad repair reopens the job at once, `max_redo` times; after that the build checker is told.
+- None of these replaces G0 or G1.
 
 ## The listener (D-085)
 
@@ -68,6 +75,7 @@ Found in "Sự tích cây nêu" (2026-12-25), the first film a person other than
 | 10 | The producer's remarks lived only in chat | `feedback`, shown to that role in every later film |
 | 11 | Asking for spoken reasons invites endless talk (the first trial script grew from 264 to 604 words) | `max_speech_s` caps the estimated speech |
 | 12 | Nobody heard the film: the crew read tables of sounds | the listener (`ear`), see above |
+| 13 | A line was clear to a transcriber and ambiguous to a person; faults in pictures and repairs surfaced after assembly | `lines`, `samples`, `fixes`, see above |
 
 Still open: the stranger and the audience are simulations and quicker than a real child; the plot in `spine` is only as right as whoever wrote it.
 

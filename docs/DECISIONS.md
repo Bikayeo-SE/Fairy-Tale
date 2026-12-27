@@ -1909,3 +1909,47 @@ Gemini stopped a film halfway: 100 readings a day per model on Tier 1, and peopl
 *Limits:* ElevenLabs read the six lines about 30% slower. The free plan keeps 3 voices, cannot design voices through the API and lists no commercial licence. Terms on content for children were not checked: settle them before publishing.
 
 *Revisit if:* the listener keeps missing words people hear clearly, or a film has to be published.
+
+## D-088 — Four checks moved to the front, where a mistake is still cheap (2026-12-27)
+
+A review of "Đẽo cày giữa đường" asked where its trouble came from. Outside services set most of it off, but the damage came from finding out late.
+
+| What happened | Now |
+|---|---|
+| The dog's "nghĩ đã" sounded like "nghỉ đã" (rest). The producer noticed; the listener had called it easy twice, because a transcriber spells what the context suggests | `lines`: before anything is recorded, a reader who knows nothing gets every line alone, with the sounds the accent merges already merged (`direct/homophones.py`). A sound-alike goes back to the writer, twice at most, then the director must answer |
+| All 23 shots were animated while the look waited for voice samples, then redone after the art director saw them | the art director judges the pictures without waiting for voices, with the moderation filter's result in hand; the workshop refuses `--clip` until the look is signed |
+| A repaired arm looked like an aimed gun; another went through the dog's head. Both were found after assembly | `fixes`: a separate person compares before and after as soon as the job is handed in. The workshop runs four preview frames through the filter before every full render |
+| 20 of 28 lines stayed unread: 100 readings a day, six takes a line | readings are counted first (`produce/quota.py`). Takes shrink to what fits; a run that cannot give every line one take does not start |
+| Three GPU resets in 80 s under a running render, at two Blenders | one Blender by default, reset reports watched while rendering, the first one stops it (`core/gpu_watch.py`) |
+
+Tried on the film's first draft: the reader took "Để bác nghĩ đã" for "nghỉ", as the producer had. It also questioned "nữa" (nửa, half), which is a fair point about the sound but would rarely mislead.
+
+*Not changed:* G0, G1 and G2. The early filter never counts as a pass, and `--despite` only allows a render; G1 judges the finished film again.
+
+*Limits:* the check knows tones and first consonants, not a voice that mumbles; one model reads. The quota ledger sees only this project on this machine, and the ElevenLabs month is approximate.
+A picture shows whether a pose is broken, not whether a movement is. One Blender is about a third slower (59 against 91 frames a minute).
+
+*Revisit if:* the writer keeps being sent back over lines nobody mishears, or the GPU resets with a single Blender.
+
+## D-089 — Gemini TTS is the default voice; what the outside services can and cannot do (2026-12-27)
+
+The default was still `openai_tts`, whose model OpenAI shuts down on 6 January 2027 (the transcriber on 26 February 2027). The suggested replacement may not read a text word for word.
+
+- `provider: gemini_tts`. A film still picks another provider in its voice sheet. English gets an English library voice (`gemini.defaults`).
+- `studio voice` offers the voices of the active provider and writes the provider into the sheet. It refuses ElevenLabs, whose voice ids belong to an account.
+- A sheet without a provider that names only OpenAI voices is read as an OpenAI sheet, so old films keep their recordings. Once the model is gone, a changed line in such a film means recasting it.
+
+Read on the providers' own pages on 27 December 2026:
+
+| Service | Limit to know about |
+|---|---|
+| Gemini TTS | $9 per million audio tokens, $18 from 1 January 2027 (25 tokens a second). The terms bar using it in an app or service directed at under-18s; they do not mention finished videos |
+| ElevenLabs | The free plan is for non-commercial use only. "Apps, products, or experiences" directed at under-18s need written approval on every plan |
+| Google Cloud | The project is gone (D-069): `google_nl_moderate` answers 403, so the English version is blocked at G0. Chirp 3 used the same project |
+| OpenAI Moderation | Free, text and images. No shutdown announced |
+| YouTube | Since 2 November 2026, uploads from unverified API projects are no longer locked to private |
+| TikTok | An app that has not been audited can only post privately |
+
+*Limits:* the library voices are described from Google's list, not from a listening test. The reading of the terms is not legal advice.
+
+*Revisit if:* a film is to be published (ask ElevenLabs or Google in writing first), or an English version is needed (reconnect Google Cloud, or decide to do without that filter).

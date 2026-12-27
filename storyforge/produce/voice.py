@@ -39,6 +39,7 @@ from storyforge.core.config import (
 from storyforge.core.media import probe_duration, run_ffmpeg
 from storyforge.core.retry import api_retry
 from storyforge.ingest.script_parser import SentenceUnit
+from storyforge.produce import quota
 from storyforge.produce.casting import VoiceChoice, line_rate, narrator_choice
 from storyforge.produce.timeline import (
     SentenceClip,
@@ -247,8 +248,8 @@ def _heard_rude_word(approved: str, heard: str, banned: list[str]) -> bool:
     return bool((words(heard) - words(approved)) & set(banned))
 
 
-def openai_voice(cfg: VoiceConfig, speaker: str) -> OpenAIVoice:
-    return cfg.directed.characters.get(speaker, cfg.directed.default)
+def openai_voice(cfg: VoiceConfig, speaker: str, lang: str = "vi") -> OpenAIVoice:
+    return cfg.directed.characters.get(speaker) or cfg.directed.defaults.get(lang, cfg.directed.default)
 
 
 def openai_instructions(cfg: VoiceConfig, speaker: str, emotion: str, v: OpenAIVoice | None = None, reading: str = "") -> str:
@@ -338,6 +339,11 @@ def _should_retry(e: BaseException) -> bool:
 
 _READING: dict[str, LocalRateLimiter] = {}
 _READING_LOCK = threading.Lock()
+
+
+def _quota_name(cfg: VoiceConfig, voice: OpenAIVoice) -> str:
+    cap = cfg.directed.cap
+    return cfg.provider if cap and cap.shared else f"{cfg.provider}/{voice.model or cfg.directed.model}"
 
 
 def _wait_reading(model: str, per_minute: int | None) -> None:
@@ -439,6 +445,9 @@ def _openai_line(texts: list[str], lang: str, voice: OpenAIVoice, guidance: str,
         if url.endswith(("/interactions", "/audio/speech")):  # inside the retry: a repeated reading counts too
             _wait_reading(voice.model or oa.model, oa.readings_per_minute)
         r = httpx.post(url, timeout=90, **kw)
+        reads = url.endswith(("/interactions", "/audio/speech")) or "/text-to-speech/" in url
+        if reads and (r.is_success or (r.status_code == 429 and "per day" in r.text)):
+            quota.record(_quota_name(cfg, voice), oa.cap, whole_turn, exhausted=not r.is_success)
         r.raise_for_status()
         return r
 
@@ -495,6 +504,19 @@ def _openai_line(texts: list[str], lang: str, voice: OpenAIVoice, guidance: str,
         raw_take.with_suffix(".loc.wav").unlink(missing_ok=True)
 
 
+def _cfg_within_quota(cfg: VoiceConfig, todo: list[tuple[OpenAIVoice, str]]) -> dict[str, VoiceConfig]:
+    """The config per quota, with as many takes as that quota can still pay for. Refuses the whole run when some lines would stay silent."""
+    turns: dict[str, list[str]] = {}
+    for v, text in todo:
+        turns.setdefault(_quota_name(cfg, v), []).append(text)
+    try:
+        takes = {k: quota.plan(k, cfg.directed.cap, ts, cfg.directed.takes) for k, ts in turns.items()}
+    except quota.QuotaError as e:
+        raise VoiceError(str(e)) from e
+    block = {"gemini_tts": "gemini", "elevenlabs_tts": "elevenlabs"}.get(cfg.provider, "openai")
+    return {k: cfg if n == cfg.directed.takes else cfg.model_copy(update={block: cfg.directed.model_copy(update={"takes": n})}) for k, n in takes.items()}
+
+
 def _synthesize_openai(units, lang: str, cfg: VoiceConfig, out_dir: Path, limiter, direction: VoiceDirection | None = None) -> list[SentenceClip]:
     """Read by dialogue turn, six turns at a time; cached per turn (changing one sentence re-reads the whole turn)."""
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -503,12 +525,12 @@ def _synthesize_openai(units, lang: str, cfg: VoiceConfig, out_dir: Path, limite
         for _, group_members in itertools.groupby(enumerate(sents), key=lambda v: (v[1].line_idx, v[1].speaker)):
             batches.append((i, list(group_members)))
 
-    def work_on(v) -> list[SentenceClip]:
+    def prepare(v) -> tuple:
         i, group_members = v
         texts, u0 = [u.text for _, u in group_members], group_members[0][1]
         paths = [out_dir / f"{i:02d}-{j:02d}.wav" for j, _ in group_members]
         check_request_bytes(" ".join(texts), cfg.limits.max_request_bytes)
-        ov = (direction and direction.cast.get(u0.speaker)) or openai_voice(cfg, u0.speaker)
+        ov = (direction and direction.cast.get(u0.speaker)) or openai_voice(cfg, u0.speaker, lang)
         reading, intensity = direction.reads.get((i, u0.line_idx), ("", 1.0)) if direction else ("", 1.0)
         guidance = openai_instructions(cfg, u0.speaker, u0.emotion, ov, reading)
         sec = direction.secs.get((i, u0.line_idx)) if direction else None
@@ -518,16 +540,24 @@ def _synthesize_openai(units, lang: str, cfg: VoiceConfig, out_dir: Path, limite
              "rate_hz": cfg.sample_rate_hz, "text": t, "line": texts} | extra_parts | ({"lively": True} if ov.lively else {}) | ({"sec": sec} if sec else {})
             for t in texts
         ]
-        if not all(clip_is_cached(p, m) for p, m in zip(paths, metas)):
+        stale = not all(clip_is_cached(p, m) for p, m in zip(paths, metas))
+        return i, group_members, texts, paths, metas, stale, ov, guidance, intensity, sec
+
+    turns = [prepare(v) for v in batches]
+    limited = _cfg_within_quota(cfg, [(t[6], " ".join(t[2])) for t in turns if t[5]])
+
+    def work_on(t) -> list[SentenceClip]:
+        i, group_members, texts, paths, metas, stale, ov, guidance, intensity, sec = t
+        if stale:
             for p in paths:
                 p.with_suffix(".json").unlink(missing_ok=True)
-            _openai_line(texts, lang, ov, guidance, cfg, limiter, paths, intensity, **({"sec": sec} if sec else {}))
+            _openai_line(texts, lang, ov, guidance, limited[_quota_name(cfg, ov)], limiter, paths, intensity, **({"sec": sec} if sec else {}))
             for p, m in zip(paths, metas):
                 p.with_suffix(".json").write_text(json.dumps(m, ensure_ascii=False), encoding="utf-8")
         return [SentenceClip(i, j, u.text, probe_duration(p), p, u.speaker, u.line_idx) for (j, u), p in zip(group_members, paths)]
 
     with ThreadPoolExecutor(6) as ex:
-        return [c for ds in ex.map(work_on, batches) for c in ds]
+        return [c for ds in ex.map(work_on, turns) for c in ds]
 
 
 def synthesize_sentences(
