@@ -71,10 +71,10 @@ def test_mix_has_right_loudness_and_music_yields_to_speech():
 
 @needs_film
 def test_sound_table_does_not_overlap_words():
-    from storyforge.toon.workshop import FILM_CONFIG, shot_table
+    from storyforge.toon.workshop import FILM_CONFIG, current_film, shot_table
 
-    if not FILM_CONFIG.exists():
-        pytest.skip("no script")
+    if not FILM_CONFIG.exists() or current_film()[0].stem != "con-quy-khong-lo":  # the sound tables under test belong to that film
+        pytest.skip("another film is being built")
     try:
         shot = shot_table()[0]
     except (FileNotFoundError, KeyError):

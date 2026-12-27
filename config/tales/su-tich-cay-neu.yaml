@@ -1,0 +1,70 @@
+slug: su-tich-cay-neu
+title_vi: Sự tích cây nêu ngày Tết
+title_en: The Tale of the Tet Pole
+origin: vn_folklore
+public_domain: true
+attribution_required: true      # Article 23 of the Vietnamese IP Law
+source_note: >
+  A folk tale with no author. The script is newly written from the plot; do NOT copy the wording of modern printed editions.
+  Changes from the common version: the Buddha's robe becomes a patched shirt sewn from cloth given by the whole village; the battle between people and demon is left out;
+  the demon is invited back for Tet instead of being chased away. The one who thinks up the plan is a child of the village.
+
+characters: [quy, man, ong-but]
+target_age_tier: younger
+spot_color_key: green
+traits: [trickster, repetition, wordplay, magic, epic]
+
+forbidden_beats:
+  - id: battle-with-demon
+    tier: B
+    rule: B-5
+    description: people and the demon fight, or throw lime powder, garlic, pineapple leaves or anything else at the demon
+    replacement: >
+      There is no battle. The demon steps back by itself because it keeps its bargain; wherever the shirt's shadow reaches, the demon gives up the land.
+  - id: blood-chases-demon
+    tier: A
+    rule: A-4
+    description: animal blood is used to drive the demon away
+    replacement: null
+    action: cut_scene
+  - id: demon-drowns
+    tier: B
+    rule: B-1
+    description: the demon is driven into the sea and drowns or is harmed
+    replacement: >
+      The demon wades out by itself to a small island, safe, with a place to live.
+
+approved_ending: >
+  The shirt's shadow covers the whole land, the demon keeps its word and moves to an island offshore. When Tet comes the demon misses the mainland. The villagers put up a Tet pole
+  with tinkling chimes so the demon knows where people live, and invite it back for the three days of Tet. There is land for everyone.
+
+required_beats:
+  - resolution
+  - stated_positive_outcome
+  - threat_neutralised_without_violence
+  - attribution_line
+
+notes:
+  - |
+    Ông Bụt is the kind old man of folk tales, not tied to any ritual or religious symbol.
+  - |
+    The demon is big and imposing but funny: no blood, no drool, no glowing eyes, it hits nobody, no fire.
+    Do not lead children to imitate climbing bamboo poles, playing with lime powder or wading into the sea.
+
+character_sheets:
+  quy: >
+    a giant demon landlord, big belly, moss-green skin, two horns curved like a buffalo's, a snaggletooth, a swaggering walk
+  man: >
+    a tiny eight-year-old girl, hair braided on one side, brown blouse with a patch, trousers rolled up at the cuffs, barefoot
+  ong-but: >
+    a small old man, long silver hair and beard, simple brown robe, leaning on a bamboo cane, always smiling
+
+# The plot as commonly told, kept to what a child must be able to tell back. Differences from it are listed in source_note.
+key_terms: [cây nêu]
+spine:
+  - {id: takes-land, what: "The demon takes all the land and the villagers must rent it from him", because: "the demon is strong and greedy and claims every plot as his own"}
+  - {id: shares, what: "The demon demands a different share each season, yet every time gets only what cannot be eaten", because: "the villagers choose the crop to suit the share: sweet potatoes when he takes the tops, rice when he takes the roots, corn when he takes both tops and roots"}
+  - {id: refuses-land, what: "The demon stops renting out the land", because: "he is angry at losing every season"}
+  - {id: buys-shadow, what: "The villagers buy from the demon a plot only as wide as the shadow of a shirt hung on top of a bamboo", because: "Ông Bụt shows them the way, and the demon agrees because he thinks the shadow is tiny"}
+  - {id: shadow-spreads, what: "The bamboo grows tall, the shadow covers all the land and the demon must retreat to the sea", because: "it was agreed that wherever the shadow reaches is the villagers' land"}
+  - {id: tet-pole, what: "Every year at Tet the demon may come back for a few days, so every house puts up a Tet pole", because: "the pole tells the demon that this is people's land"}

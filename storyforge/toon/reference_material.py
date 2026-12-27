@@ -11,6 +11,8 @@ from storyforge.toon.draw import FPS
 
 
 def _contact_sheet(frame: list[tuple[str, Path]], column: int, w: int, out: Path) -> None:
+    if not frame:  # a film of twelve scenes or fewer has no second sheet
+        return
     h = w * 9 // 16
     im = Image.new("RGB", (column * w, -(-len(frame) // column) * (h + 24)), "white")
     for n, (caption, p) in enumerate(frame):
@@ -21,9 +23,10 @@ def _contact_sheet(frame: list[tuple[str, Path]], column: int, w: int, out: Path
     im.save(out)
 
 
-def work_on(film, script, out: Path, goal: Path, extra_note: str = "", frame_at=None) -> int:
+def work_on(film, script, out: Path, goal: Path, extra_note: str = "", frame_at=None, film_file: Path | None = None) -> int:
     """Write `all-*`, `editor-*`, `animator-*`, `sound-*` into `goal`. A preview frame newer than the film frame wins.
-    `frame_at`: film-wide frame number → image file, for films that do not keep frames in `work/frame`."""
+    `frame_at`: film-wide frame number → image file, for films that do not keep frames in `work/frame`.
+    `film_file`: the assembled film, whose sound track goes to the crew's listener."""
     def frame_2d(i: int) -> Path:
         found = [p for d in ("frames", "inspect") if (p := out / "work" / d / f"{i:05d}.jpg").exists()]
         if not found:
@@ -50,6 +53,9 @@ def work_on(film, script, out: Path, goal: Path, extra_note: str = "", frame_at=
         length += [(f"scene {s.idx} | frame {i}", frame_at(i)) for i in range(d, d + 24, 3)]
     _contact_sheet(length, 8, 240, goal / "animator-motion-strip.png")
 
+    if film_file and film_file.exists():
+        from storyforge.direct.ear import extract
+        extract(film_file, goal / "ear-film.mp3")
     scene = {s.idx: s for s in script.scenes}
     pot = "\n".join(f"scene {c.scene}, {c.t0 + a:.1f}–{c.t0 + b:.1f}s · {whose}: {caption}" for _, c, _ in shots for a, b, caption, whose, *_ in c.lines)
     (goal / "all-film.txt").write_text(

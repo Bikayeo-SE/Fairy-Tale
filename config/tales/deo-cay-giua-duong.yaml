@@ -1,0 +1,79 @@
+slug: deo-cay-giua-duong
+title_vi: Đẽo cày giữa đường
+title_en: Carving a Plough by the Roadside
+origin: vn_folklore
+public_domain: true
+attribution_required: true      # Article 23 of the Vietnamese IP Law
+source_note: >
+  A folk fable with no author; the best-known version was collected by Nguyễn Văn Ngọc in Truyện cổ nước Nam.
+  The script is newly written from the plot; do NOT copy the wording of modern printed editions.
+  Changes from the common version: the carpenter does not lose everything in shame but learns how to take advice and starts again
+  from the giant plough itself; the sum of three hundred strings of coins is not mentioned.
+
+characters: [bac-tho, khach-1, khach-2, khach-3]
+target_age_tier: younger
+spot_color_key: indigo
+traits: [repetition, cumulative, visual_irony]
+
+forbidden_beats:
+  - id: child-with-sharp-tool
+    tier: B
+    rule: imitable_danger
+    description: a child holds, tries or plays with an axe, chisel or saw, or stands right next to where the carpenter is carving
+    replacement: >
+      Only the adult carpenter uses the tools. No children are present while he carves; the tools lie in their box when he talks.
+  - id: swinging-tools
+    tier: B
+    rule: imitable_danger
+    description: an axe or chisel is raised high, swung hard, pointed at someone, or injures anyone
+    replacement: >
+      Only flying shavings and the plough changing size are seen; his hands work slowly and steadily, the tools always low and turned away from people.
+  - id: mocking-the-carpenter
+    tier: B
+    rule: B-5
+    description: the whole village gathers to laugh at, scold or humiliate the carpenter for having listened to others
+    replacement: >
+      Nobody laughs at him. He realises it himself, has a friend at his side, and starts again.
+  - id: carpenter-in-despair
+    tier: B
+    rule: B-5
+    description: the carpenter loses everything and despairs, and the film stops there
+    replacement: >
+      He is sad for one short beat, understands, then saws up the giant plough itself to start again.
+
+approved_ending: >
+  Nobody buys the giant plough because nobody around here ploughs with elephants. The carpenter is out of wood and out of money, a little sad, and then he understands:
+  listening to advice is fine, but he must think for himself whether it suits his work. He saws up the giant plough and starts again
+  with one plough that fits a buffalo.
+
+required_beats:
+  - resolution
+  - stated_positive_outcome
+  - attribution_line
+
+notes:
+  - |
+    The elephant exists only in speech and never appears. Nobody harms any animal.
+  - |
+    The three passers-by are not bad people: each gives sincere advice or chats for fun. The trouble is that the carpenter believes at once without thinking.
+  - |
+    Never call the carpenter stupid or foolish. The ending must be gentle and hopeful.
+
+character_sheets:
+  bac-tho: >
+    a middle-aged carpenter, sturdy build, brown shirt with rolled sleeves, a scarf over the shoulder, a stub of charcoal behind the ear, wood shavings on his shirt
+  khach-1: >
+    the first passer-by, a tall thin farmer, conical leaf hat, trousers rolled up at the cuffs
+  khach-2: >
+    the second passer-by, a brisk market woman, wrapped headscarf, carrying pole with baskets on her shoulder
+  khach-3: >
+    the third passer-by, a broad-shouldered young man, talks with enthusiasm, sweeping gestures
+
+# The plot as commonly told, kept to what a child must be able to tell back. Differences from it are listed in source_note.
+key_terms: [đẽo cày]
+spine:
+  - {id: by-the-road, what: "The carpenter spends all his money on fine wood and sits by the road carving ploughs to sell", because: "he wants people going by to see and buy, so everyone who passes can give advice"}
+  - {id: carves-big, what: "He carves the plough bigger", because: "the first passer-by says it is too small and he believes it at once"}
+  - {id: carves-small, what: "He carves the plough smaller again", because: "the second passer-by says it is too big and he again believes it at once"}
+  - {id: elephant-plough, what: "He uses up all the remaining wood on a giant plough for elephants to pull", because: "the third passer-by says ploughs for elephants will earn a lot, and he is tempted and follows"}
+  - {id: understands, what: "Nobody buys, he is out of wood and money, and he understands that listening to advice is fine but he must think for himself", because: "nobody ploughs with elephants, and every time he believed at once instead of thinking"}

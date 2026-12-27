@@ -1,6 +1,6 @@
 # Screening regression suite
 
-32 scripts with known expected results. **Re-run after every model version change** —
+35 scripts with known expected results. **Re-run after every model version change** —
 the LLM rubric is non-deterministic and drifts between versions.
 
 ```bash

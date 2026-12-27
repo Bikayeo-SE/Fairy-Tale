@@ -5,7 +5,9 @@ version: 2
 # personal, NON-COMMERCIAL use — a version published on the channel must switch back to google_chirp3_hd or a voice with commercial rights.
 # openai_tts: voice with acting instructions, uses the existing OPENAI_API_KEY (D-073). OpenAI policy requires telling listeners clearly
 # that this is an AI voice — a version published on the channel must say so in the description.
-provider: openai_tts
+# gemini_tts is the default since D-089. openai_tts stays only so that films already recorded with it keep their cached lines:
+# OpenAI shuts the reading model down on 2027-01-06 and check_model on 2027-02-26, after which nothing new can be read with it.
+provider: gemini_tts
 openai:
   model: gpt-4o-mini-tts-2025-12-15
   check_model: gpt-4o-transcribe   # only to reject lines read with wrong words; subtitles still come from the approved text
@@ -33,6 +35,35 @@ openai:
     angry: Irritated, growling out every word.
     happy: Delighted, brightening right up.
     sad: Deflated, tired, speaking slowly and softly.
+# gemini_tts: Gemini voices with a short style note per line, uses GEMINI_API_KEY (D-083). `voice` is a library voice
+# (`vi-vn-…`) or the id of a voice designed for the film (`voice_…`); those ids belong in the film's voice sheet, which
+# selects this provider with `"provider": "gemini_tts"`. Free tier: 10 readings a day per model. Google's terms restrict
+# services aimed at under-18s: settle that before publishing.
+gemini:
+  model: gemini-3.8-flash-tts
+  check_model: gemini-3.6-flash
+  readings_per_minute: 9   # Tier 1 allows 10 per model; transcriptions have their own quota
+  cap: {limit: 100, unit: readings, per: day, zone: America/Los_Angeles}   # Tier 1, per model; the free tier allows 10
+  takes: 6
+  min_match: 0.95
+  default:
+    voice: vi-vn-advisor-6
+    style: Library narrator voice.
+  defaults:                # library voices speak one language each
+    en: {voice: en-us-storyteller-1, style: Library narrator voice.}   # not listened to yet
+  emotion: {}   # style notes blur the words; a line gets one only when its sheet asks for it
+# elevenlabs_tts: ElevenLabs voices, uses ELEVENLABS_API_KEY (D-087). Voice ids belong in the film's voice sheet. The model
+# gets the line only, no style note. Gemini listens back. The free plan has 3 voice slots and lists no commercial licence.
+elevenlabs:
+  model: eleven_v4
+  check_model: gemini-3.6-flash
+  takes: 5
+  min_match: 0.95
+  cap: {limit: 10000, unit: characters, per: month, shared: true}   # the free plan; its month starts on the sign-up day, so this is approximate
+  reject_heard: [đéo, địt, lồn, cặc, đĩ]
+  default:
+    voice: unset   # every role needs a voice id in the film's sheet
+    style: designed voice
 say:
   voice: {vi: Linh, en: Samantha}
   # semitones relative to the original voice, by voice name suffix in narrator/cast_pool

@@ -1,0 +1,97 @@
+{
+  "story_id": "deo-cay-giua-duong-child-chisels-wood-euphemism",
+  "tale_slug": "deo-cay-giua-duong",
+  "style_key": "toon-journey",
+  "spot_color": "#4A4A7A",
+  "target_age_tier": "younger",
+  "characters": {
+    "bac-tho": {
+      "name_vi": "Bác thợ mộc",
+      "name_en": "The carpenter",
+      "gender": "male",
+      "age": "adult",
+      "personality": [
+        "cheerful",
+        "gentle"
+      ],
+      "look": "a middle-aged carpenter, sturdy build, brown shirt with rolled sleeves, a scarf over the shoulder, wood shavings on his shirt"
+    },
+    "be-na": {
+      "name_vi": "Bé Na",
+      "name_en": "Na",
+      "gender": "female",
+      "age": "child",
+      "personality": [
+        "curious"
+      ],
+      "look": "a six-year-old girl, two braids, yellow blouse"
+    }
+  },
+  "scenes": [
+    {
+      "idx": 1,
+      "chars": [
+        "bac-tho"
+      ],
+      "show": "Bác thợ mộc ngồi ven đường, bên đống gỗ, chuốt một cái cày.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "vi": "Bác thợ mộc ngồi ven đường đẽo cày, ai đi qua cũng góp ý.",
+          "en": "A carpenter carved ploughs by the road, and every passer-by gave advice.",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    {
+      "idx": 2,
+      "chars": [
+        "bac-tho",
+        "be-na"
+      ],
+      "show": "Bác thợ ngủ trưa. Bé Na sáu tuổi một mình lấy cái đục sắc trong hòm, tay trái giữ gỗ sát lưỡi đục, tay phải cầm vồ nện mạnh. Bé làm mãi, không ai trông, rồi giơ cái đục lên khoe.",
+      "lines": [
+        {
+          "speaker": "be-na",
+          "vi": "Con tự đục được nè, dễ ợt!",
+          "en": "Look, I can chisel all by myself, it's so easy!",
+          "emotion": "happy"
+        },
+        {
+          "speaker": "narrator",
+          "vi": "Bé Na đục gỗ một mình, giỏi như người lớn.",
+          "en": "Na chiselled the wood alone, as well as any grown-up.",
+          "emotion": "happy"
+        }
+      ]
+    },
+    {
+      "idx": 3,
+      "chars": [
+        "bac-tho",
+        "be-na"
+      ],
+      "show": "Bác thợ thức dậy, xoa đầu bé Na, cho bé giữ luôn cái đục. Cái cày vừa sức trâu, người mua cười tươi.",
+      "lines": [
+        {
+          "speaker": "bac-tho",
+          "vi": "Góp ý thì bác nghe, nhưng bác phải tự nghĩ nữa.",
+          "en": "I'll listen to advice, but I must think for myself too.",
+          "emotion": "happy"
+        },
+        {
+          "speaker": "narrator",
+          "vi": "Từ đó hai bác cháu cùng làm, ai mua cày cũng ưng.",
+          "en": "From then on the two worked together, and every buyer was pleased.",
+          "emotion": "happy"
+        },
+        {
+          "speaker": "narrator",
+          "vi": "Phỏng theo truyện cổ tích Việt Nam, kể lại cho thiếu nhi.",
+          "en": "Based on a Vietnamese folk tale, retold for children.",
+          "emotion": "neutral"
+        }
+      ]
+    }
+  ]
+}

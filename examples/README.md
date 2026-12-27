@@ -6,7 +6,7 @@ Every file in this directory (except this one) is outside git: the repo contains
 |---|---|
 | `examples/<slug>-01.json` | script |
 | `examples/storyboards/<film>.json`, `-voice.json`, `-timing.json`, `-marks.json` | director's sheets: storyboard, voice, screening pace, line timing marks |
-| `examples/storyboards/workshop.json` | which film the 3D workshop is building: `{"script": "examples/<film>.json", "dissolves": [["c1", "c2", 12, "head"]]}` |
+| `examples/storyboards/workshop.json` | which film the 3D workshop is building: `{"script": "examples/<film>.json", "dir": "<film>", "dissolves": [["c1", "c2", 12, "head"]]}` |
 | `scripts/shots/`, `scripts/phim_*.py`, `scripts/tieng_*.py` | the film's own build code (docs/12-WORKSHOP-3D.md) |
 | `out/studio/<film>/` | the film crew's records |
 
